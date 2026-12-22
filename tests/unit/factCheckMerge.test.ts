@@ -49,11 +49,11 @@ describe("mergePreferences", () => {
     expect(merged.interests).not.toContain("nonsense");
     expect(changes.length).toBeGreaterThan(0);
   });
-  it("moves understood phrases out of unverifiable and keeps the rest visible", () => {
+  it("tightens constraints but never drops a user-stated unverifiable phrase", () => {
     const { prefs } = parsePreferencesRuleBased(structured({ constraints: ["no stairs please", "good wifi"] }));
-    const { prefs: merged } = mergePreferences(prefs, llm({ wheelchair: true, understood_phrases: ["no stairs please"], other_constraints: ["good wifi"] }));
+    const { prefs: merged } = mergePreferences(prefs, llm({ wheelchair: true, understood_phrases: ["no stairs please", "good wifi"], other_constraints: ["quiet corner seating"] }));
     expect(merged.constraints.wheelchair).toBe(true);
-    expect(merged.unverifiableConstraints).toEqual(["good wifi"]);
+    expect(merged.unverifiableConstraints).toEqual(["no stairs please", "good wifi", "quiet corner seating"]);
   });
 });
 

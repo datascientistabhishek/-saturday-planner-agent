@@ -21,14 +21,14 @@ This file records where the build differs from `IMPLEMENTATION_PLAN.md` and why,
 - The real HTTP path works: SSE streaming, strict input validation (HTTP 400 on unknown fields), and security headers (CSP, `X-Frame-Options`, `nosniff`).
 - Live OSM: Nominatim geocoding works. **Overpass public instances were unhealthy during development** (502s, and 200 responses carrying HTML errors). The app detected this and fell back to sample data, as designed. Failover across `overpass-api.de` and `overpass.private.coffee` is configured.
 
-## Not yet verified (needs a free API key, the M2 spike)
+## Free-tier LLM verification (M2 spike, 2026-12-22)
 
-- No real free-tier LLM call has been made yet, because no key is configured. The adapter, error mapping, breaker, cache and fallbacks are verified only against a local stub that mimics an OpenAI-compatible API, Groq's headers included.
-- Still to confirm:
-  - Groq strict `json_schema` accepts our schemas (`type: [..., "null"]` and nullable enums).
-  - The Gemini OpenAI-compatible endpoint honours `json_schema`.
-  - If either does not, set `<PROVIDER>_STRICT_JSON_SCHEMA=false`. The adapter then uses `json_object` mode with the schema embedded in the prompt, and zod still validates the output. No code change is needed.
-- Groq free-plan sign-up without a card, and the actual limits shown in the console.
+- **Groq: verified with a real free-tier key.**
+  - `interpret` on `openai/gpt-oss-20b` with strict `json_schema` (nullable types and enums) was accepted first time and returned valid output in about 0.8 s.
+  - `personalise` on `openai/gpt-oss-120b` with strict `json_schema` was accepted, and its prose passed the fact-check. The whole plan took about 1.2 s.
+- Finding: the model listed "good wifi" as an understood phrase even though no field represents it. The merge rule now only **adds** to the unverifiable-constraints list and never removes a user-stated phrase.
+- Gemini: not yet tested, because no key is configured. If its compatibility endpoint rejects `json_schema`, set `GEMINI_STRICT_JSON_SCHEMA=false`. No code change is needed.
+- Groq sign-up without a card and the console limits still need confirming by the account owner. Whatever the answer, never add a card.
 
 ## Known limitations
 

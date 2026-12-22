@@ -65,11 +65,12 @@ export function mergePreferences(rule: Preferences, llm: InterpretOutput): { pre
   if (llm.indoor_only === true && !c.indoorOnly) (c.indoorOnly = true), changes.push("+indoor only");
   if (llm.kid_friendly === true && !c.kidFriendly) (c.kidFriendly = true), changes.push("+kid friendly");
 
-  // Phrases the rules didn't understand and the LLM mapped are no longer "unverifiable";
-  // anything the LLM lists as other constraints stays visible to the user as unverifiable.
+  // The LLM may only ADD to the unverifiable list. A user-stated phrase the rules couldn't verify
+  // stays visible even if the model claims to have "understood" it (models over-claim; e.g. "good
+  // wifi" reported as understood although no field represents it).
   const others = llm.other_constraints.map((s) => s.trim().slice(0, 60)).filter(Boolean).slice(0, 5);
-  const mapped = new Set(llm.understood_phrases.map((s) => s.toLowerCase().trim()));
-  p.unverifiableConstraints = [...new Set([...p.unverifiableConstraints.filter((u) => !mapped.has(u.toLowerCase().trim())), ...others])].slice(0, 6);
+  const seen = new Set(p.unverifiableConstraints.map((u) => u.toLowerCase().trim()));
+  p.unverifiableConstraints = [...p.unverifiableConstraints, ...others.filter((o) => !seen.has(o.toLowerCase()))].slice(0, 6);
   p.unrecognised = [];
   return { prefs: p, changes };
 }
