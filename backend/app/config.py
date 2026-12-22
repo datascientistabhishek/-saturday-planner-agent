@@ -7,8 +7,10 @@ class Settings(BaseSettings):
 
     # LLM (free Groq tier). If the key is empty, the agent runs in rule-based mode.
     groq_api_key: str = ""
-    groq_model: str = "openai/gpt-oss-120b"
-    llm_timeout_seconds: int = 15
+    # Groq's free tier limits tokens per minute PER MODEL, so we spread the work over two models:
+    groq_model: str = "openai/gpt-oss-120b"       # bigger model: suggesting real places (needs world knowledge)
+    groq_fast_model: str = "openai/gpt-oss-20b"   # smaller model: understanding text + writing explanations
+    llm_timeout_seconds: int = 20
 
     # Database. Empty = local SQLite file. On Render, set it to the Neon Postgres URL.
     database_url: str = ""

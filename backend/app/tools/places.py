@@ -153,13 +153,10 @@ def ai_suggested_places(city: str, lat: float, lon: float, kind: str) -> list[di
     Anything implausible (too far from the city, odd price) is dropped."""
     from app.llm import suggest_places  # imported here to keep the tools independent of the LLM module
 
-    suggestions = []
-    for _attempt in range(2):  # one retry: free-tier LLM calls occasionally fail
-        try:
-            suggestions = suggest_places(city.strip().lower()).places
-            break
-        except Exception:
-            continue
+    try:  # the Groq client already retries rate limits (429) after the wait Groq asks for
+        suggestions = suggest_places(city.strip().lower()).places
+    except Exception:
+        return []
     centre, places = {"lat": lat, "lon": lon}, []
     for i, s in enumerate(suggestions):
         default_kind, interests, _, _, energy = CATEGORY_DEFAULTS[s.category]

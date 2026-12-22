@@ -16,16 +16,21 @@ from app.config import settings
 from app.models import Explanations, PlaceSuggestions, Preferences
 
 
-def get_llm():
-    """Returns the chat model, or None when no key is configured (rule-based mode)."""
+def get_llm(big: bool = False, max_tokens: int = 1500):
+    """Returns the chat model, or None when no key is configured (rule-based mode).
+    - big=True uses the larger model (only for place suggestions).
+    - reasoning_effort="low" keeps these reasoning models from spending tokens "thinking".
+    - max_retries=3: on a 429 (free-tier limit) the Groq client waits the time Groq asks for, then retries."""
     if not settings.groq_api_key:
         return None
     return ChatGroq(
-        model=settings.groq_model,
+        model=settings.groq_model if big else settings.groq_fast_model,
         api_key=settings.groq_api_key,
         temperature=0.3,
         timeout=settings.llm_timeout_seconds,
-        max_retries=1,
+        max_retries=3,
+        max_tokens=max_tokens,
+        reasoning_effort="low",
     )
 
 
@@ -95,7 +100,7 @@ def suggest_places(city: str) -> PlaceSuggestions:
     """Fallback place source: ask the LLM for well-known real places in the city.
     Only used when OpenStreetMap is down and we have no sample data. Results are
     labelled "AI-suggested" in the UI and still go through the planner + validator."""
-    llm = get_llm()
+    llm = get_llm(big=True, max_tokens=2500)
     if llm is None:
         raise RuntimeError("no LLM configured")
     structured = llm.with_structured_output(PlaceSuggestions, method="json_schema")

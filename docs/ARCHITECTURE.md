@@ -15,7 +15,7 @@ This is the pattern industry and research use for planning agents: **LLM + tools
 |---|---|---|
 | API | **FastAPI** | Python, fast, Pydantic validation, streaming responses |
 | Agent | **LangGraph** | Graph of steps, conditional edges, pause/resume (`interrupt`), persistence (checkpointer) |
-| LLM | **LangChain + Groq** (`openai/gpt-oss-120b`, free tier) | `with_structured_output()` returns validated Pydantic objects |
+| LLM | **LangChain + Groq** (free tier: `gpt-oss-20b` for understanding + explanations, `gpt-oss-120b` for place suggestions; limits are per model, so the work is split) | `with_structured_output()` returns validated Pydantic objects |
 | Database | **PostgreSQL (Neon)**, SQLite locally | Stores the agent's paused state + plan history; structured data, so SQL fits |
 | Frontend | **React + Vite (JavaScript)** | Simple form, live trace, plan view |
 | Deploy | **Docker + Render** | One container serves API and frontend; free tier |
