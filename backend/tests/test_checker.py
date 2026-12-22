@@ -34,3 +34,13 @@ def test_unknown_place_gets_estimated_travel_not_a_false_alarm():
     result = run(plan)
     assert result["problems"] == []
     assert result["stops"][1]["located"] is False and "estimated" in result["stops"][1]["travel"]["mode"]
+
+
+def test_finalize_safety_net_trims_plan_that_runs_over_time():
+    from app.agent.nodes import trim_to_time
+    check = {"problems": ["The plan ends 30 min after the user's free time is over."], "minutes_used": 270, "cost": {},
+             "stops": [{"name": "A", "end": "12:00", "price_per_person": 0, "travel": {"cost": 0}},
+                       {"name": "B", "end": "15:30", "price_per_person": 200, "travel": {"cost": 50}}]}
+    trimmed, notes = trim_to_time(check, {"start_time": "11:00", "minutes": 240})
+    assert [s["name"] for s in trimmed["stops"]] == ["A"] and trimmed["problems"] == []
+    assert "Dropped B" in notes[0] and trimmed["minutes_used"] == 60

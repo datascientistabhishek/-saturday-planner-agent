@@ -37,6 +37,8 @@ cd ../frontend && npm install && npm run dev    # http://localhost:5173
 
 **Tests:** `cd backend && pytest`. The LLM and web tools are replaced by fakes, so no keys or network are needed.
 
+**Evaluation:** a 20-case golden dataset scored with DeepEval (deterministic metrics + a free Groq LLM judge). See [docs/EVALUATION.md](docs/EVALUATION.md) and the latest [report](backend/evals/report.md).
+
 ## Deploy (Render + Neon, both free)
 1. Create a free Neon Postgres and copy its connection string.
 2. On Render: **New → Blueprint** → this repo (it uses `render.yaml` + `Dockerfile`).

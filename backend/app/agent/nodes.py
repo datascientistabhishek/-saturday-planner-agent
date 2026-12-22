@@ -41,7 +41,7 @@ def understand_request(state: PlannerState) -> dict:
         prefs = llm.understand(user_input).model_dump()
         # Form fields the user typed are facts; the LLM must not change them.
         if not req.text:
-            prefs["city"] = req.city.strip() or prefs["city"]
+            prefs["city"] = prefs["city"] or req.city.strip()  # the LLM's version fixes typos like "Banglore"
             prefs["budget"] = req.budget if req.budget is not None else prefs["budget"]
             prefs["minutes"] = parse_minutes(req.available_time) or prefs["minutes"]
     except Exception as e:
@@ -142,9 +142,28 @@ def check_plan(state: PlannerState) -> dict:
 
 
 # 8. Finalise ---------------------------------------------------------------
+def trim_to_time(check: dict, prefs: dict) -> tuple[dict, list[str]]:
+    """Safety net: if the plan still runs past the user's free time after the fix rounds,
+    drop stops from the end until it fits (keeping at least one), and say so."""
+    stops, dropped = list(check["stops"]), []
+    day_start = int(prefs["start_time"][:2]) * 60 + int(prefs["start_time"][3:5])
+    def end_of(s):
+        return int(s["end"][:2]) * 60 + int(s["end"][3:5])
+    while len(stops) > 1 and end_of(stops[-1]) - day_start > prefs["minutes"]:
+        dropped.append(stops.pop()["name"])
+    if not dropped:
+        return check, []
+    cost = {"places": sum(s["price_per_person"] for s in stops), "travel": sum(s["travel"]["cost"] for s in stops)}
+    cost["total"] = cost["places"] + cost["travel"]
+    problems = [p for p in check["problems"] if "free time is over" not in p and not any(d in p for d in dropped)]
+    trimmed = {**check, "stops": stops, "cost": cost, "minutes_used": end_of(stops[-1]) - day_start, "problems": problems}
+    return trimmed, [f"Dropped {', '.join(dropped)} so the plan fits in your {prefs['minutes']} minutes."]
+
+
 def finalize(state: PlannerState) -> dict:
-    draft, check, prefs = state["draft"], state["check"], state["prefs"]
-    tradeoffs = list(draft.get("tradeoffs", []))
+    draft, prefs = state["draft"], state["prefs"]
+    check, trim_notes = trim_to_time(state["check"], prefs)
+    tradeoffs = list(draft.get("tradeoffs", [])) + trim_notes
     if check["problems"]:
         tradeoffs += [f"Not fully verified: {p}" for p in check["problems"]]
     unlocated = [s["name"] for s in check["stops"] if not s["located"]]

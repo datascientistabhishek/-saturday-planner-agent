@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"       # drafting the final plan (the hardest reasoning step)
     groq_fast_model: str = "openai/gpt-oss-20b"   # understanding the request + the research loop
+    # Free tier = 100 requests/day PER MODEL. When one model's quota is used up, the next one takes over.
+    groq_backup_model: str = "qwen/qwen3.8-27b"
     llm_timeout_seconds: int = 30
 
     # Web search (Tavily free tier: 1,000 searches/month, no card). Empty = Groq browser search backup.
