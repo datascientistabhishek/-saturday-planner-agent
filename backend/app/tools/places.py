@@ -142,22 +142,29 @@ def find_places(city: str, lat: float, lon: float, kind: str) -> dict:
             reason = f"OpenStreetMap unavailable: {type(e).__name__}"
     if sample:
         return {"places": sample, "source": f"sample data ({reason})"}
-    ai_places = ai_suggested_places(city, lat, lon, kind)
+    ai_places, centre = ai_suggested_places(city, lat, lon, kind)
     if ai_places:
-        return {"places": ai_places, "source": f"AI-suggested, verify before going ({reason})"}
+        return {"places": ai_places, "source": f"AI-suggested, verify before going ({reason})", "centre": centre}
     return {"places": [], "source": f"none ({reason})"}
 
 
-def ai_suggested_places(city: str, lat: float, lon: float, kind: str) -> list[dict]:
+def ai_suggested_places(city: str, lat: float, lon: float, kind: str) -> tuple[list[dict], dict | None]:
     """Last-resort source: places suggested by the LLM, converted to our place format.
-    Anything implausible (too far from the city, odd price) is dropped."""
+    Returns (places, centre). Anything implausible (too far away, odd price) is dropped."""
     from app.llm import suggest_places  # imported here to keep the tools independent of the LLM module
 
     try:  # the Groq client already retries rate limits (429) after the wait Groq asks for
         suggestions = suggest_places(city.strip().lower()).places
     except Exception:
-        return []
-    centre, places = {"lat": lat, "lon": lon}, []
+        return [], None
+    if not suggestions:
+        return [], None
+    # For a region (e.g. "Ladakh") the map point is the middle of the region, but the places are in a
+    # town (Leh). So we plan around the middle of the suggested places (median), if it is within 150 km.
+    median = {"lat": sorted(s.lat for s in suggestions)[len(suggestions) // 2],
+              "lon": sorted(s.lon for s in suggestions)[len(suggestions) // 2]}
+    centre = median if distance_km({"lat": lat, "lon": lon}, median) <= 150 else {"lat": lat, "lon": lon}
+    places = []
     for i, s in enumerate(suggestions):
         default_kind, interests, _, _, energy = CATEGORY_DEFAULTS[s.category]
         if default_kind != kind or not (0 <= s.price <= 5000):
@@ -170,7 +177,7 @@ def ai_suggested_places(city: str, lat: float, lon: float, kind: str) -> list[di
             "veg": s.veg if kind == "food" else "n/a", "crowd": s.crowd, "energy": energy, "alcohol": False,
             "open": None, "close": None, "closed_days": [], "note": s.note[:100], "source": "AI-suggested",
         })
-    return places
+    return places, centre
 
 
 @tool

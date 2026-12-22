@@ -92,11 +92,19 @@ def find_places(state: PlannerState) -> dict:
         return {"error": f"{centre['error']}. Try Bangalore, Mumbai or Delhi.", **log("geocode_city", centre["error"], "tool")}
     args = {"city": city, "lat": centre["lat"], "lon": centre["lon"]}
     activities, food = search_activities.invoke(args), search_food.invoke(args)
-    entries = [
-        {"step": "geocode_city", "detail": f"{centre['name']} ({centre['lat']:.3f}, {centre['lon']:.3f})", "source": centre["source"]},
+    entries = [{"step": "geocode_city", "detail": f"{centre['name']} ({centre['lat']:.3f}, {centre['lon']:.3f})", "source": centre["source"]}]
+    moved = activities.get("centre") or food.get("centre")
+    if moved and (abs(moved["lat"] - centre["lat"]) > 0.05 or abs(moved["lon"] - centre["lon"]) > 0.05):
+        # e.g. "Ladakh" is a region: plan around where the places actually are (Leh)
+        centre = {**centre, "lat": moved["lat"], "lon": moved["lon"]}
+        entries.append({"step": "geocode_city", "detail": f"{city} looks like a region; planning around the main town ({centre['lat']:.3f}, {centre['lon']:.3f})", "source": "re-centred"})
+    entries += [
         {"step": "search_activities", "detail": f"{len(activities['places'])} activities found", "source": activities["source"]},
         {"step": "search_food", "detail": f"{len(food['places'])} food places found", "source": food["source"]},
     ]
+    if not activities["places"] and not food["places"]:
+        message = f"I couldn't find places to visit in {city}. Try a specific town or city name (for a region like Ladakh, try Leh)."
+        return {"error": message, "log": entries}
     return {"centre": centre, "places": activities["places"] + food["places"], "data_source": activities["source"],
             "relax": {}, "relaxations": [], "log": entries}
 
