@@ -1,20 +1,22 @@
-// The final plan: each stop with time, cost and "why it fits".
+// The final plan: each stop with time, cost, "why it fits" and the web source the agent used.
 export default function PlanView({ plan }) {
   return (
     <div className="card">
       <h2>Your Saturday in {plan.city}</h2>
-      <p className="badge">{plan.mode === "ai" ? "Explained by AI (Groq)" : "Rule-based explanations"} · data: {plan.data_source}</p>
+      <p className="badge">Planned by the AI agent · {plan.data_source}</p>
       <p>{plan.summary}</p>
+      {plan.weather && <p className="muted">🌤 {plan.weather}</p>}
       <p className="totals">
-        Total ≈ ₹{plan.cost.total} of ₹{plan.budget} (travel ₹{plan.cost.travel}) · {plan.minutes_used} of {plan.minutes_available} minutes
+        Total ≈ ₹{plan.cost.total}{plan.budget ? ` of ₹${plan.budget}` : ""} (travel ₹{plan.cost.travel}) · {plan.minutes_used} of {plan.minutes_available} minutes
       </p>
 
-      {plan.stops.map((stop) => (
-        <div className="stop" key={stop.name}>
-          <div className="travel">↓ {stop.travel.mode}, {stop.travel.km} km, ~{stop.travel.minutes} min</div>
+      {plan.stops.map((stop, i) => (
+        <div className="stop" key={i}>
+          {i > 0 && <div className="travel">↓ {stop.travel.mode}{stop.travel.km ? `, ${stop.travel.km} km` : ""}, ~{stop.travel.minutes} min</div>}
           <h3>{stop.start}–{stop.end} · {stop.name}</h3>
           <p className="muted">
-            {stop.category} · {stop.price === 0 ? "free" : `~₹${stop.price}`} · <a href={stop.map} target="_blank" rel="noreferrer">map</a>
+            {stop.category} · {stop.price === 0 ? "free" : `~₹${stop.price} per person`} · <a href={stop.map} target="_blank" rel="noreferrer">map</a>
+            {stop.source_url && <> · <a href={stop.source_url} target="_blank" rel="noreferrer">source</a></>}
           </p>
           <p><strong>Why it fits:</strong> {stop.why}</p>
         </div>
@@ -28,7 +30,7 @@ export default function PlanView({ plan }) {
       )}
       <h3>Assumptions</h3>
       <ul>{plan.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
-      <p className="muted small">Prices and opening hours are estimates; please check before you go.</p>
+      <p className="muted small">Found by live web search; prices and hours can change, so please check before you go.</p>
     </div>
   );
 }

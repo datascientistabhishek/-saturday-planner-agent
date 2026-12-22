@@ -1,75 +1,92 @@
 # Architecture — interview notes
 
 ## 1. The problem in one line
-Turn "Bangalore, ₹2000, 4 hours, tired, likes food/music/walks, vegetarian, no crowds" into a realistic, timed plan, explain each stop, and show what the agent did.
+A user names **any place**, a budget, free time, mood, interests and constraints. An AI agent researches that place **live on the web** and builds a realistic, timed plan. It explains every stop and shows every step it took.
 
-## 2. The architecture pattern (and why)
-This is the pattern industry and research use for planning agents: **LLM + tools + deterministic solver/validator**, organised as a **LangGraph workflow**.
+## 2. The pattern: a ReAct agent + a verifier
+- **ReAct agent (Reason + Act):** the LLM thinks about what it needs, calls a tool (web search, weather), reads the result, and decides again, looping until it has enough. This is the standard industry agent loop, and LangGraph is the common framework for it.
+- **Verifier (checker tool):** LLMs choose places well but are unreliable at arithmetic and rules. On the TravelPlanner benchmark, GPT-4 alone produced valid plans only 4.4% of the time. So the LLM's draft is **checked by code** (maps + maths), and any problems are **sent back to the LLM to fix** (up to 2 rounds). One-liner: *"The agent plans; tools verify."*
 
-- Research: on the TravelPlanner benchmark, GPT-4 *alone* produced valid plans only **4.4%** of the time. Systems where the LLM extracts constraints and a solver builds the plan did far better (e.g. ~97% on templated queries).
-- So the **LLM understands and explains**, and **plain Python plans and checks**. Budget, time and diet rules are never left to the LLM.
-- **Workflow, not a free-roaming agent:** Anthropic's "Building effective agents" guidance is to use a predefined workflow for well-defined tasks, because it's more predictable and easier to test. Our steps are always the same, so a workflow graph fits.
-
-## 3. Tech stack, one reason each
+## 3. Tech stack
 | Layer | Choice | Why |
 |---|---|---|
-| API | **FastAPI** | Python, fast, Pydantic validation, streaming responses |
-| Agent | **LangGraph** | Graph of steps, conditional edges, pause/resume (`interrupt`), persistence (checkpointer) |
-| LLM | **LangChain + Groq** (free tier: `gpt-oss-20b` for understanding + explanations, `gpt-oss-120b` for place suggestions; limits are per model, so the work is split) | `with_structured_output()` returns validated Pydantic objects |
-| Database | **PostgreSQL (Neon)**, SQLite locally | Stores the agent's paused state + plan history; structured data, so SQL fits |
-| Frontend | **React + Vite (JavaScript)** | Simple form, live trace, plan view |
-| Deploy | **Docker + Render** | One container serves API and frontend; free tier |
+| API | **FastAPI** | Python, Pydantic validation, streaming responses |
+| Agent | **LangGraph** | Graph with loops (ReAct), conditional edges, pause/resume (`interrupt`), checkpointer |
+| LLM | **LangChain + Groq (free tier)** | `gpt-oss-20b` for understanding + research loop, `gpt-oss-120b` for drafting the plan. Free limits are per model, so the work is split |
+| Web search | **Tavily** (free 1,000 searches/month), backup **Groq browser search** | Search API built for AI agents; short results keep LLM token use low |
+| Weather | **Open-Meteo** | Free, no key; Saturday's real forecast |
+| Maps | **OpenStreetMap Nominatim** | Free geocoding, used for travel time between stops |
+| Database | **PostgreSQL (Neon)**, SQLite locally | Agent checkpoints (pause/resume) + plan history |
+| Frontend | **React + Vite (JavaScript)** | Form, live trace, plan view |
+| Deploy | **Docker + Render** | One container serves the API and the built frontend |
 
 ## 4. The graph (`backend/app/agent/graph.py`)
 ```
 START → understand_request → check_missing ─(missing)→ ask_user ⏸ → check_missing
                                    │ok
-                              find_places → build_plan → check_plan ─(ok)→ explain_plan → END
-                                                 ▲            │(problems)
-                                                 └─ relax_constraints   (or give_up → END)
+                                 locate
+                                   ▼
+                     ┌──────→ research_agent ──(wants tools)──→ run_tools ─┐   ReAct loop
+                     └──────────────────────────────────────────────────────┘
+                                   │(done researching)
+                                   ▼
+                              draft_plan (LLM) → check_plan (code) ─(problems)→ draft_plan (fix, max 2×)
+                                                       │ok
+                                                    finalize → END
 ```
-- **State** (`state.py`): one dict that flows through the nodes. `log` uses a reducer that *appends*, and that list is the trace you see in the UI.
-- **Conditional edges**: small functions that look at the state and return the next node's name.
-- **Human-in-the-loop**: `ask_user` calls `interrupt(...)`. LangGraph saves the state via the **checkpointer** (Postgres) under a `thread_id` and stops. When the user answers, the API sends `Command(resume=answers)` with the same `thread_id`, and the graph continues where it paused, even after a server restart.
+| Node | What it does |
+|---|---|
+| `understand_request` | LLM structured output → `Preferences` (place, time, budget, mood, constraints). Form fields the user typed are kept as facts |
+| `check_missing` / `ask_user` | If place or time is missing, the agent **pauses** with `interrupt()`. The state is saved in Postgres and resumed when the user answers |
+| `locate` | Finds the place on the map (India first, so "Lonavla" isn't matched to Indonesia) |
+| `research_agent` | The LLM, with tools bound (`bind_tools`), decides which searches to run |
+| `run_tools` | Executes the tool calls and returns the results to the LLM (`ToolMessage`) |
+| `draft_plan` | LLM structured output → `DraftPlan` (stops with times, prices, why, source URL, trade-offs, weather note) |
+| `check_plan` | Code: geocodes each stop and checks travel time, time window, budget (≤10% over), vegetarian, alcohol, duplicates |
+| `finalize` | Builds the answer; anything still unverified is shown as a trade-off |
 
-## 5. The tools (the assignment asks for ≥3)
-All are LangChain `@tool` functions, called by the graph's nodes:
-
-| Tool | File | What it does |
+## 5. Tools (`backend/app/tools/`)
+| Tool | Used by | Real-time source |
 |---|---|---|
-| `geocode_city` | `tools/places.py` | City → coordinates (OpenStreetMap Nominatim, India first, or sample data) |
-| `search_activities` | `tools/places.py` | Parks, museums, galleries, music venues, bookstores. Source chain: OpenStreetMap Overpass → sample data → AI-suggested places |
-| `search_food` | `tools/places.py` | Restaurants and cafés |
-| `build_itinerary` | `tools/planner.py` | Greedy planner: for each slot, picks the best place that is allowed, open, nearby and fits the time and budget |
-| `estimate_cost` | `tools/planner.py` | Entry/food prices + travel |
-| `validate_plan` | `tools/validator.py` | Independent check: time, budget, veg, alcohol, opening hours |
+| `web_search` | the LLM (it decides when) | Tavily → Groq browser search backup |
+| `get_weather` | the LLM | Open-Meteo forecast for the coming Saturday |
+| `check_plan` | the graph (always) | Nominatim + maths |
+| `geocode` | locate + checker | Nominatim |
 
-## 6. Where the LLM is used (and its guardrails)
-1. **understand_request**: only if the rules couldn't understand everything (free text, unusual phrases). The `merge()` rule means the LLM can *add* constraints but can never remove "vegetarian" or "avoid crowds", or overwrite a form field.
-2. **explain_plan**: writes "why it fits" for each stop. `fact_check()` rejects any number, price, time or link, and any mismatch with the plan's stops. Facts always come from our data.
-3. If the LLM fails (no key, 429 quota, timeout, bad JSON), we use rules/templates. **The plan never depends on the LLM.**
+## 6. Guardrails & failure handling
+- **Hard constraints are verified, not trusted:** vegetarian, no alcohol, budget, time and travel time are checked by code. The LLM must fix any violations, and if one remains after 2 tries, the user sees it as "Not fully verified".
+- **Stops that can't be pinned on the map:** the map search sometimes returns a same-named place far away, so points more than 15 km from the other stops are ignored, and that travel time is shown as "estimated" instead of producing a false alarm.
+- **Free-tier limits:** Groq allows 8K tokens per minute per model. Mitigations:
+  - the work is split across two models
+  - `reasoning_effort=low`
+  - search results are shortened
+  - at most 4 searches per plan
+  - the Groq client waits and retries on 429, and LangChain's `.with_retry()` handles occasional strict-JSON rejections
+- **LLM completely down:** a clear "AI is busy, try again in a minute" message with a Try again button.
+- **Vague input:** a clarifying question; then defaults are shown as "Assumptions".
+- **Prompt injection:** user text is passed as data inside `<input>` tags. Even if the LLM were tricked, the checker still enforces the user's constraints.
 
-## 7. Failure handling
-- Vague input → clarifying question (max one round), then sensible defaults shown as "Assumptions".
-- Unknown city → graceful message.
-- OpenStreetMap down → **place-source chain**: sample data (Bangalore, Mumbai, Delhi) → **AI-suggested places** for any other city (one Groq structured-output call per city, cached). AI places are labelled "verify before going", places more than 20 km from the centre are dropped, and the planner and validator still enforce time, budget and diet. *Real incident:* every public Overpass server was down during development, and Render couldn't reach it, so only the 3 sample cities worked. This fallback fixed that.
-- Nothing fits → **fallback ladder** in `nodes.RELAX_STEPS`: wider area → allow busier places → +15% budget. Diet and alcohol are never relaxed, and each relaxation is shown as a trade-off.
+## 7. Database (`backend/app/db.py`)
+- `plans` table (SQLAlchemy): id, created_at, city, mode, request, plan → "Recent plans".
+- LangGraph checkpoint tables (`PostgresSaver.setup()`): the agent's saved state per conversation (`thread_id`).
+- **Neon free tier suspends after idle time and closes connections**, so the pool checks each connection before use (`check=ConnectionPool.check_connection`). This was a real production bug, fixed and covered by a regression test.
 
-## 8. Database (`backend/app/db.py`)
-- `plans` table (SQLAlchemy): id, created_at, city, mode, request (JSON), plan (JSON), which gives the "Recent plans" list.
-- LangGraph checkpoint tables (created by `saver.setup()`): the agent's saved state per conversation.
-- Why Postgres: structured data, the standard LangGraph production checkpointer, and Neon's free tier doesn't expire. Render's free disk is wiped on restart, so SQLite is for local development only.
+## 8. API (`backend/app/main.py`)
+`POST /api/plan` and `POST /api/plan/{thread_id}/answer` stream Server-Sent Events: `start`, `step` (each node and each tool call), then `question`, `result` or `error`. `GET /api/plans` returns history and `GET /api/health` returns status.
 
-## 9. API (`backend/app/main.py`)
-- `POST /api/plan` → new `thread_id`; streams events: `start`, `step` (trace), then `question`, `result` or `error`.
-- `POST /api/plan/{thread_id}/answer` → resumes the paused graph.
-- `GET /api/plans`, `GET /api/health`.
-- Streaming uses **Server-Sent Events** (`data: {...}\n\n`), so the UI shows each step live.
+## 9. Testing (`backend/tests`)
+The LLM, web search, weather and maps are replaced by **fakes**, so tests are fast, free and deterministic:
+- the ReAct loop (tools called, then done)
+- self-correction (the checker finds a problem, the second draft fixes it)
+- clarify → resume
+- unknown place
+- LLM down
+- checker rules
+- API streaming and history
+- optional Postgres reconnect test
 
-## 10. Testing (`backend/tests`, 33 tests)
-Rules parsing, planner constraints, validator, the full graph (normal run, ask-and-resume, unknown city, fallback, LLM success/failure via a fake), fact-check, and the API (streaming, history, input validation). No network or API key needed.
-
-## 11. Honest limitations / next steps
-- Prices and crowd levels are estimates (OpenStreetMap has none). AI-suggested places can occasionally be wrong (e.g. a café from a nearby town), which is why they're labelled and why real data is tried first. With a budget for paid APIs, Google Places would give real prices, ratings and popular times.
-- The greedy planner is simple and explainable. A next step would be an optimisation solver (e.g. OR-Tools) to find the best combination.
-- No login or rate limiting yet. For production, add per-user rate limits and auth.
+## 10. Honest limitations / next steps
+- Speed: live research takes about 20–60 s per plan on free tiers (several LLM + search calls).
+- Free quotas: Groq and Tavily limits cap how many plans per minute and per month.
+- Web facts can be stale (hours, prices), which is why each stop links its source and the UI says to check before going.
+- Next steps: parallel tool calls, a booking/maps API for exact travel times, caching research per city, and user accounts.

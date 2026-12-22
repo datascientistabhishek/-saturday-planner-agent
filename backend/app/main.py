@@ -85,9 +85,9 @@ def list_plans():
 def health():
     return {
         "status": "ok",
-        "llm": "groq" if settings.groq_api_key else "rules only (no key)",
+        "llm": "groq" if settings.groq_api_key else "not configured",
         "database": "postgres" if db._is_postgres() else "sqlite",
-        "places": settings.places_source,
+        "web_search": "tavily" if settings.tavily_api_key else "groq browser search (backup)",
     }
 
 

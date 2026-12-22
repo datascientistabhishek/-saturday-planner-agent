@@ -65,7 +65,7 @@ export default function App() {
             </div>
           )}
           {plan && <PlanView plan={plan} />}
-          {!plan && !question && !error && <div className="card muted">{loading ? "Planning…" : "Your plan will appear here."}</div>}
+          {!plan && !question && !error && <div className="card muted">{loading ? "The agent is researching… (live web search, usually 20–60 s)" : "Your plan will appear here."}</div>}
           <History refreshKey={plan} />
         </div>
       </div>

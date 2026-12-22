@@ -1,66 +1,55 @@
 # Saturday Planner Agent
 
-An AI agent that plans a realistic Saturday from your city, budget, free time, mood, interests and constraints. It explains why each stop fits you and shows every step it takes.
+An AI agent that plans a realistic Saturday for **any place**. It researches live on the web (places, hours, prices) and checks the weather. It drafts a timed plan, verifies it with maps and maths, fixes its own mistakes, and explains every stop.
 
-- **Live URL:** https://saturday-planner-agent.onrender.com (free tier: the first visit after ~15 idle minutes takes 30–50 s to wake up)
+- **Live URL:** https://saturday-planner-agent.onrender.com (free tier: the first visit after ~15 idle minutes takes 30–50 s to wake; each plan takes ~20–60 s of live research)
 - **Repo:** https://github.com/datascientistabhishek/-saturday-planner-agent
-- **Stack:** Python · FastAPI · LangGraph · LangChain (Groq, free tier) · PostgreSQL (Neon) / SQLite · React (Vite, JavaScript) · Docker · Render
+- **Stack:** Python · FastAPI · LangGraph (ReAct agent) · LangChain + Groq (free tier) · Tavily web search · Open-Meteo · OpenStreetMap · PostgreSQL (Neon) · React (Vite, JavaScript) · Docker · Render
 
-## How it works (in one picture)
+## How it works
 
 ```
-React page ──POST /api/plan──▶ FastAPI ──▶ LangGraph agent ──▶ streamed back step by step
-                                              │
-   understand_request  (rules + LLM structured output)
-   check_missing  ──missing city/time?──▶ ask_user ⏸  (pauses; state saved in Postgres)
-   find_places    (tools: geocode_city, search_activities, search_food → OpenStreetMap / sample data)
-   build_plan     (tools: build_itinerary, estimate_cost → plain Python, no LLM)
-   check_plan     (tool: validate_plan) ──problems?──▶ relax_constraints ──▶ build_plan again
-   explain_plan   (LLM writes "why it fits", fact-checked; templates if the LLM fails)
+React ──POST /api/plan──▶ FastAPI ──▶ LangGraph agent ──▶ streams every step back live
+   understand_request   LLM → structured preferences
+   check_missing        missing place/time? → ask_user ⏸ (pauses; state saved in Postgres)
+   locate               OpenStreetMap
+   research_agent ⇄ run_tools   ReAct loop: the LLM decides → web_search (Tavily) / get_weather (Open-Meteo)
+   draft_plan           LLM writes the itinerary from its research (with sources)
+   check_plan           code verifies travel time, time window, budget, veg, alcohol ─problems?→ LLM fixes (max 2×)
+   finalize             plan + trade-offs + assumptions
 ```
 
-More detail, written as interview notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+Interview notes explaining every decision: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Run locally
 
-You need Python 3.12 and Node 20+.
+You need Python 3.12 and Node 20+, plus free keys from Groq and Tavily.
 
 ```bash
-# 1. Backend
 cd backend
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env          # optional: add your free GROQ_API_KEY
+cp .env.example .env            # add GROQ_API_KEY and TAVILY_API_KEY
 uvicorn app.main:app --reload --port 8000
 
-# 2. Frontend (new terminal)
-cd frontend
-npm install
-npm run dev                   # open http://localhost:5173 (API calls go to port 8000)
+cd ../frontend && npm install && npm run dev    # http://localhost:5173
 ```
 
-With no API key and no `DATABASE_URL`, it still works: rule-based explanations and a local SQLite file.
-
-**Tests:** `cd backend && pytest` runs 33 tests with no network and no API key.
+**Tests:** `cd backend && pytest`. The LLM and web tools are replaced by fakes, so no keys or network are needed.
 
 ## Deploy (Render + Neon, both free)
-
-1. Create a free Postgres database at [neon.tech](https://neon.tech) and copy its connection string.
-2. On [render.com](https://render.com): **New → Blueprint**, pick this repo. It reads `render.yaml` and builds the `Dockerfile`.
-3. Set `GROQ_API_KEY` and `DATABASE_URL` in the Render dashboard.
-
-Note: on Render's free tier, the service sleeps after about 15 minutes idle, so the first visit after that takes 30–50 s.
+1. Create a free Neon Postgres and copy its connection string.
+2. On Render: **New → Blueprint** → this repo (it uses `render.yaml` + `Dockerfile`).
+3. Set `GROQ_API_KEY`, `TAVILY_API_KEY` and `DATABASE_URL` in the Render dashboard.
 
 ## Failure handling
-
 | Situation | What happens |
 |---|---|
-| Vague input ("something fun") | The agent asks for city/time, waits, then continues the same run |
-| Unknown city | Clear message suggesting Bangalore, Mumbai or Delhi |
-| OpenStreetMap slow/down | Falls back to sample data (3 cities), or AI-suggested places for any other city, labelled "verify before going" |
-| Nothing fits | Relaxes soft preferences step by step (never diet or alcohol), then explains the trade-off |
-| No LLM key / quota used / bad LLM output | Template explanations; the plan itself is unchanged |
+| Vague input | The agent asks for place/time, pauses, then continues the same run |
+| Place not found | A clear message to try a nearby town |
+| LLM breaks a rule (budget, time, veg, alcohol) | The checker catches it; the agent fixes its plan (up to 2×); anything left is shown as "Not fully verified" |
+| Web search fails / rate limit | Backup search (Groq browser search); the client waits and retries on 429 |
+| AI fully unavailable | "AI is busy, try again in a minute" + Try again button |
 
 ## How AI tools were used
-
-I used Claude Code to research industry agent architectures and free LLM providers, scaffold the FastAPI + LangGraph + React structure, and write tests. I reviewed each file so I can explain the design: LangGraph workflow, deterministic planner, LLM only for understanding and explanations.
+I used Claude Code to research industry agent architectures and free LLM and search providers, build the FastAPI + LangGraph + React structure, debug production issues (Neon connection drops, free-tier rate limits, wrong-country geocoding), and write tests. I reviewed every file so I can explain the design.

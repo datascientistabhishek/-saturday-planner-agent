@@ -35,7 +35,7 @@ export default function PlanForm({ onSubmit, loading }) {
   return (
     <form className="card" onSubmit={submit}>
       <h2>Your Saturday</h2>
-      <label>City <input value={form.city} onChange={update("city")} placeholder="Bangalore" /></label>
+      <label>Place (any city or town) <input value={form.city} onChange={update("city")} placeholder="Bangalore, Leh, Udaipur…" /></label>
       <label>Budget (₹) <input type="number" min="0" value={form.budget} onChange={update("budget")} placeholder="2000" /></label>
       <label>Available time <input value={form.available_time} onChange={update("available_time")} placeholder="4 hours" /></label>
       <label>Mood <input value={form.mood} onChange={update("mood")} placeholder="tired but wants to do something fun" /></label>

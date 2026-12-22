@@ -8,8 +8,8 @@ services:
     autoDeploy: true
     envVars:
       - key: GROQ_API_KEY
-        sync: false        # you paste the value in the Render dashboard (kept secret)
+        sync: false        # paste in the Render dashboard (kept secret)
+      - key: TAVILY_API_KEY
+        sync: false        # free web search key from tavily.com
       - key: DATABASE_URL
         sync: false        # Neon Postgres connection string
-      - key: PLACES_SOURCE
-        value: osm
