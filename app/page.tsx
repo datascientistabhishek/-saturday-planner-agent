@@ -9,6 +9,9 @@ export default function Page() {
           <p>A realistic plan that fits your budget, time, mood and limits, with a reason for every stop.</p>
         </div>
       </header>
+      <noscript>
+        <p className="callout bad">This planner needs JavaScript to stream the agent's steps. Please enable it and reload.</p>
+      </noscript>
       <Planner />
       <footer className="attr">
         Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL), plus curated sample data.

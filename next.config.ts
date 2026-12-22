@@ -17,6 +17,9 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // `next dev` blocks its own scripts for hosts other than "localhost" (e.g. 127.0.0.1),
+  // which leaves the page un-hydrated with dead buttons. Allow loopback + extra hosts.
+  allowedDevOrigins: ["127.0.0.1", "localhost", "[::1]", ...(process.env.DEV_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean) ?? [])],
   async headers() {
     return [
       {

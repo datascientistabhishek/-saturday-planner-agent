@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { streamPlan } from "@/lib/client/stream";
 import type { ClarificationAnswers, ClarifyQuestion, FinalPlan, PlanRequest, TraceEvent } from "@/lib/schemas";
 import { ClarifyCard } from "./ClarifyCard";
@@ -48,6 +48,8 @@ export function Planner() {
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<TraceEvent[]>([]);
   const [result, setResult] = useState<Result>({ kind: "none" });
+  const [ready, setReady] = useState(false); // true once React has hydrated
+  const [formError, setFormError] = useState<string | null>(null);
   const lastRequest = useRef<PlanRequest | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -56,6 +58,11 @@ export function Planner() {
     // On narrow screens the result sits below the form and trace; bring it into view.
     if (typeof window !== "undefined" && window.innerWidth < 860) setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
+
+  useEffect(() => {
+    setReady(true);
+    return () => abortRef.current?.abort();
+  }, []);
 
   function buildRequest(): PlanRequest {
     const options: PlanRequest["options"] = {};
@@ -84,6 +91,12 @@ export function Planner() {
     abortRef.current?.abort();
     const ac = new AbortController();
     abortRef.current = ac;
+    let timedOut = false;
+    // The server always finishes within ~60 s; never leave the user waiting forever.
+    const timer = setTimeout(() => {
+      timedOut = true;
+      ac.abort();
+    }, 75_000);
     lastRequest.current = req;
     setRunning(true);
     setSteps([]);
@@ -109,16 +122,29 @@ export function Planner() {
       }
       if (!terminal) setResult({ kind: "error", message: "The connection closed before the plan finished. Please retry." });
     } catch (err) {
-      if ((err as Error).name !== "AbortError") setResult({ kind: "error", message: (err as Error).message || "Network error — please retry." });
+      const e = err as Error;
+      if (timedOut) setResult({ kind: "error", message: "This is taking too long — the server didn't finish in time. Please retry." });
+      else if (e.name !== "AbortError")
+        setResult({ kind: "error", message: e.message && e.message !== "Failed to fetch" ? e.message : "Couldn't reach the server — check your connection and retry." });
     } finally {
-      setRunning(false);
+      clearTimeout(timer);
+      if (abortRef.current === ac) setRunning(false);
     }
   }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setFormError(null);
     if (tab === "text" && !freeText.trim()) {
-      setResult({ kind: "error", message: "Tell me a little about your Saturday first." });
+      setFormError("Tell me a little about your Saturday first.");
+      return;
+    }
+    if (tab === "structured" && !city.trim() && !time.trim() && !mood.trim() && interests.length === 0 && !extraInterests.trim()) {
+      setFormError("Fill in at least a city or a few details — or press “Use example”.");
+      return;
+    }
+    if (tab === "structured" && budget.trim() !== "" && !(Number(budget) >= 0)) {
+      setFormError("Budget must be a number (or leave it empty).");
       return;
     }
     void submit(buildRequest());
@@ -147,7 +173,7 @@ export function Planner() {
   return (
     <div className="grid">
       <div ref={formRef}>
-        <form className="card" onSubmit={onSubmit} aria-labelledby="form-h">
+        <form className="card" onSubmit={onSubmit} method="post" action="/" aria-labelledby="form-h" noValidate>
           <h2 id="form-h">Tell me about your Saturday</h2>
           <div className="tabs" role="tablist" aria-label="Input style">
             <button type="button" role="tab" aria-selected={tab === "structured"} onClick={() => setTab("structured")}>
@@ -217,13 +243,29 @@ export function Planner() {
           </details>
 
           <div className="actions">
-            <button className="btn primary" type="submit" disabled={running}>
-              {running ? "Planning…" : "Plan my Saturday"}
+            <button className="btn primary" type="submit" disabled={running || !ready}>
+              {!ready ? "Loading…" : running ? "Planning…" : "Plan my Saturday"}
             </button>
-            <button className="btn ghost" type="button" onClick={fillExample} disabled={running}>
+            <button className="btn ghost" type="button" onClick={fillExample} disabled={running || !ready}>
               Use example
             </button>
+            {running && (
+              <button className="btn ghost" type="button" onClick={() => abortRef.current?.abort()}>
+                Cancel
+              </button>
+            )}
           </div>
+          {formError && (
+            <p className="callout bad" role="alert">
+              {formError}
+            </p>
+          )}
+          {!ready && (
+            <p className="callout warn hydration-hint" role="status">
+              The app's scripts haven't loaded yet. If this message stays, reload the page
+              {" "}(for local development, open <code>http://localhost:3000</code>).
+            </p>
+          )}
         </form>
         <TraceTimeline steps={steps} running={running} />
       </div>
@@ -260,7 +302,7 @@ export function Planner() {
             <h2>Something went wrong</h2>
             <p>{result.message}</p>
             <div className="actions">
-              <button className="btn ghost" type="button" disabled={running || !lastRequest.current} onClick={() => lastRequest.current && submit(lastRequest.current)}>
+              <button className="btn primary" type="button" disabled={running} onClick={() => void submit(lastRequest.current ?? buildRequest())}>
                 Retry
               </button>
             </div>

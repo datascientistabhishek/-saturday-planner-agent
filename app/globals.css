@@ -150,4 +150,7 @@ ul.plain li { margin: 3px 0; font-size: 0.9rem; }
 .empty strong { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
 
 footer.attr { margin-top: 28px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+/* Shown only if hydration hasn't happened after a few seconds (pure CSS, works without JS). */
+.hydration-hint { opacity: 0; animation: reveal 0s linear 4s forwards; }
+@keyframes reveal { to { opacity: 1; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
