@@ -2,7 +2,8 @@
 
 An AI agent that plans a realistic Saturday from your city, budget, free time, mood, interests and constraints. It explains why each stop fits you and shows every step it takes.
 
-- **Live URL:** _added after the Render deploy_
+- **Live URL:** https://saturday-planner-agent.onrender.com (free tier: the first visit after ~15 idle minutes takes 30–50 s to wake up)
+- **Repo:** https://github.com/datascientistabhishek/-saturday-planner-agent
 - **Stack:** Python · FastAPI · LangGraph · LangChain (Groq, free tier) · PostgreSQL (Neon) / SQLite · React (Vite, JavaScript) · Docker · Render
 
 ## How it works (in one picture)
