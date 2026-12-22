@@ -1,11 +1,11 @@
 # Evaluation report
 
-Generated 2026-12-22 16:44 · DeepEval · judge: none (deterministic only)
+Generated 2026-12-22 19:30 · DeepEval · judge: none (deterministic only)
 
 | Golden | Category | Outcome | Constraints | Tool use | Source coverage | Pass |
 |---|---|---|---|---|---|---|
-| 01_assignment_example | core | ✅ 1.00 | ❌ 0.00 | ✅ 1.00 | ✅ 0.67 | ❌ |
-| 02_free_text_conversational | input-format | ✅ 1.00 | ✅ 1.00 | ✅ 1.00 | ❌ 0.50 | ❌ |
+| 01_assignment_example | core | ✅ 1.00 | ❌ 0.00 | ✅ 1.00 | ✅ 1.00 | ❌ |
+| 02_free_text_conversational | input-format | ❌ 0.00 | ❌ 0.00 | ❌ 0.00 | ❌ 0.00 | ❌ |
 | 03_vague_input_clarifies | clarification | ✅ 1.00 | – | – | – | ✅ |
 | 04_region_not_city | location | ✅ 1.00 | ✅ 1.00 | ✅ 1.00 | ✅ 1.00 | ✅ |
 | 05_small_town | location | ✅ 1.00 | ✅ 1.00 | ✅ 1.00 | ✅ 1.00 | ✅ |
@@ -29,9 +29,9 @@ Generated 2026-12-22 16:44 · DeepEval · judge: none (deterministic only)
 
 ## By metric
 
-- Outcome: 15/20 pass
-- Constraints: 7/18 pass
-- Tool use: 14/18 pass
+- Outcome: 14/20 pass
+- Constraints: 6/18 pass
+- Tool use: 13/18 pass
 - Source coverage: 11/18 pass
 
 ## By category
@@ -50,8 +50,11 @@ Generated 2026-12-22 16:44 · DeepEval · judge: none (deterministic only)
 
 ## Why things failed
 
-- **01_assignment_example · Constraints** (0.0): The plan ends 15 min after the user's free time is over.; 255 min > 240 min
-- **02_free_text_conversational · Source coverage** (0.5): 2/4 stops link a source
+- **01_assignment_example · Constraints** (0.0): Cubbon Park: times must be HH:MM.
+- **02_free_text_conversational · Outcome** (0.0): expected 'result', got 'question' ()
+- **02_free_text_conversational · Constraints** (0.0): no plan to check
+- **02_free_text_conversational · Tool use** (0.0): called nothing; missing ['get_weather', 'web_search']
+- **02_free_text_conversational · Source coverage** (0.0): no stops
 - **06_misspelt_city · Constraints** (0.0): Cubbon Park starts at 13:45, but getting there takes about 73 min (19.0 km) after the previous stop.; The plan ends 30 min after the user's free time is over.
 - **08_tiny_budget · Constraints** (0.0): Humayun's Tomb starts at 12:00, but getting there takes about 23 min (4.0 km) after the previous stop.; India Gate starts at 13:15, but getting there takes about 24 min (4.2 km) after the previous stop.; Total ≈ ₹243 (incl. ₹208 travel) is more than 10% over the ₹100 budget.; cost ₹243 > ₹110
 - **12_conflicting_wishes · Constraints** (0.0): Viva Panjim starts at 13:30, but getting there takes about 26 min (4.8 km) after the previous stop.; The plan ends 60 min after the user's free time is over.
