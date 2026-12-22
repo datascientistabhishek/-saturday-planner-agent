@@ -72,6 +72,12 @@ def make_checkpointer():
             settings.database_url,
             max_size=5,
             kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+            # Neon's free tier suspends after ~5 idle minutes and closes all connections.
+            # `check` tests each connection before use and replaces dead ones;
+            # `max_idle` drops connections idle for over a minute.
+            check=ConnectionPool.check_connection,
+            max_idle=60,
+            open=True,
         )
         saver = PostgresSaver(pool)
     else:
