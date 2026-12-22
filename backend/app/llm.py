@@ -50,7 +50,7 @@ price per person and the source URL. Only use facts from the tool results."""
 
 def research_messages(prefs: dict) -> list:
     return [
-        ("system", RESEARCH_PROMPT.format(saturday=next_saturday().strftime("%A %d %B"), city=prefs["city"],
+        ("system", RESEARCH_PROMPT.format(saturday=next_saturday().strftime("%A %d %B %Y"), city=prefs["city"],
                                           prefs=json.dumps(prefs), max_searches=settings.max_searches)),
         ("user", f"Research my Saturday in {prefs['city']}."),
     ]

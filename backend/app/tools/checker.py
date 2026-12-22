@@ -4,6 +4,8 @@ LLMs are good at choosing places but unreliable at arithmetic and rules, so code
 travel time between stops, the total time window, the budget, and the user's hard constraints.
 Problems are sent back to the agent so it can fix its own plan.
 """
+import re
+
 from langchain_core.tools import tool
 
 from app.tools.maps import distance_km, geocode, travel
@@ -16,10 +18,16 @@ def to_minutes(hhmm: str) -> int:
     return int(h) * 60 + int(m)
 
 
+def map_name(name: str) -> str:
+    """'City Palace (including Mewar Museum)' -> 'City Palace'; 'Natraj — The Legacy Thali' -> 'Natraj'."""
+    name = re.sub(r"\(.*?\)", "", name)
+    return re.split(r"\s[–—-]\s", name)[0].strip() or name
+
+
 def locate_stops(stops: list[dict], city: str) -> list[dict | None]:
     """Find each stop on the map. Map search by name sometimes returns a different place with the
     same name far away, so any point more than 15 km from the middle of the others is ignored."""
-    points = [geocode(f"{s['name']}, {city}") for s in stops]
+    points = [geocode(f"{map_name(s['name'])}, {city}") for s in stops]
     found = [p for p in points if p]
     if not found:
         return [None] * len(stops)
