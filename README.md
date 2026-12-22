@@ -2,7 +2,8 @@
 
 An AI-assisted agent that plans a realistic, personalised Saturday from your city, budget, time, mood, interests and constraints. Each stop comes with a reason it fits you, the trade-offs it involves, and a live trace of every tool the agent ran.
 
-- **Live URL:** _added after deployment_
+- **Live URL:** https://saturday-planner-agent.vercel.app
+- **Repo:** https://github.com/datascientistabhishek/-saturday-planner-agent
 - **Stack:** Next.js 16 (App Router, TypeScript) on Vercel Hobby. Places come from OpenStreetMap (Nominatim + Overpass), with curated sample data as a fallback. An optional **free-tier** LLM (Groq, with Gemini as secondary) is reached through a provider-independent gateway.
 - **Cost:** €0. No paid API anywhere. With no keys at all, the app runs fully in rule-based mode.
 
