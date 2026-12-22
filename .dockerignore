@@ -6,3 +6,14 @@
 **/.env
 frontend/dist
 .git
+# Not needed at runtime: keeps the image small
+backend/evals
+backend/tests
+backend/.deepeval
+backend/requirements-dev.txt
+backend/requirements-eval.txt
+docs
+*.md
+**/*.db-shm
+**/*.db-wal
+backend/pytest.ini

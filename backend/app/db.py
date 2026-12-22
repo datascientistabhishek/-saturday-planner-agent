@@ -28,12 +28,12 @@ class PlanRecord(Base):
     plan = Column(JSON)
 
 
-def _is_postgres() -> bool:
+def is_postgres() -> bool:
     return settings.database_url.startswith(("postgres://", "postgresql://"))
 
 
 def _sqlalchemy_url() -> str:
-    if _is_postgres():
+    if is_postgres():
         # SQLAlchemy needs to be told to use the psycopg (v3) driver.
         return settings.database_url.replace("postgres://", "postgresql://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
     return f"sqlite:///{SQLITE_FILE}"
@@ -63,7 +63,7 @@ def recent_plans(limit: int = 10) -> list[dict]:
 def make_checkpointer():
     """LangGraph checkpointer: saves the graph's state per conversation (thread_id),
     so the agent can pause to ask a question and resume later, even after a restart."""
-    if _is_postgres():
+    if is_postgres():
         from langgraph.checkpoint.postgres import PostgresSaver
         from psycopg.rows import dict_row
         from psycopg_pool import ConnectionPool

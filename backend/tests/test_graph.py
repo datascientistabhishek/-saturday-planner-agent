@@ -60,3 +60,13 @@ def test_llm_down_fails_gracefully(monkeypatch, example):
     monkeypatch.setattr(llm, "understand", down)
     _, _, state, _ = run(example)
     assert "busy" in state["error"]
+
+
+def test_form_fields_are_kept_even_if_the_llm_misses_them(monkeypatch, example):
+    from app.models import Preferences
+    monkeypatch.setattr(llm, "understand", lambda text: Preferences())  # LLM returns nothing useful
+    _, _, state, _ = run(example)
+    p = state["prefs"]
+    assert p["city"] == "Bangalore" and p["minutes"] == 240 and p["budget"] == 2000
+    assert p["mood"] == example["mood"] and p["interests"] == example["interests"]
+    assert p["vegetarian"] and p["avoid_crowds"]

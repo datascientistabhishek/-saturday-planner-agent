@@ -13,3 +13,5 @@ frontend/dist/
 .DS_Store
 *.db-shm
 *.db-wal
+# DeepEval local cache / last-run files
+backend/.deepeval/

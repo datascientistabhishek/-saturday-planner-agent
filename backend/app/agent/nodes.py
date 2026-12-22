@@ -44,6 +44,16 @@ def understand_request(state: PlannerState) -> dict:
             prefs["city"] = prefs["city"] or req.city.strip()  # the LLM's version fixes typos like "Banglore"
             prefs["budget"] = req.budget if req.budget is not None else prefs["budget"]
             prefs["minutes"] = parse_minutes(req.available_time) or prefs["minutes"]
+            prefs["mood"] = req.mood.strip() or prefs["mood"]
+            prefs["interests"] = req.interests or prefs["interests"]
+            # A constraint the user typed must never be lost, even if the LLM misses it.
+            typed = " ".join(req.constraints).lower()
+            prefs["vegetarian"] = prefs["vegetarian"] or "veg" in typed
+            prefs["vegan"] = prefs["vegan"] or "vegan" in typed
+            prefs["avoid_crowds"] = prefs["avoid_crowds"] or "crowd" in typed or "quiet" in typed
+            prefs["no_alcohol"] = prefs["no_alcohol"] or "alcohol" in typed
+            prefs["other_constraints"] = prefs["other_constraints"] or [c for c in req.constraints
+                                                                         if not any(w in c.lower() for w in ("veg", "crowd", "quiet", "alcohol"))]
     except Exception as e:
         return {"error": f"The AI is busy right now ({type(e).__name__}). Please try again in a minute.",
                 **log("understand_request", "LLM unavailable", "error")}

@@ -73,7 +73,7 @@ def draft(prefs: dict, research_notes: str, problems: list[str]) -> DraftPlan:
     return llm.invoke([
         ("system", "You create a realistic Saturday itinerary. Use places from the research notes first. If the research is "
                    "thin, you may add very well-known landmarks or restaurants you are sure exist (set source_url to null). "
-                   "Use 2-5 different places; never repeat a place. Give the source_url from the research for every place you took from it. "
+                   "Use 2-5 different real places (no 'Start', 'End' or 'Home' stops); never repeat a place. Give the source_url from the research for every place you took from it. "
                    f"The day starts at {prefs['start_time']} and lasts {prefs['minutes']} minutes. "
                    f"Budget: {prefs['budget'] or 'not given'} INR total for the day, including travel (~₹30 + ₹18/km by auto). "
                    "Leave 15-30 minutes between stops for travel. Respect every constraint strictly. "

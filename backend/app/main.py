@@ -86,7 +86,7 @@ def health():
     return {
         "status": "ok",
         "llm": "groq" if settings.groq_api_key else "not configured",
-        "database": "postgres" if db._is_postgres() else "sqlite",
+        "database": "postgres" if db.is_postgres() else "sqlite",
         "web_search": "tavily" if settings.tavily_api_key else "groq browser search (backup)",
     }
 
