@@ -1,44 +1,14 @@
 name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-permissions:
-  contents: read
-
+on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      NEXT_TELEMETRY_DISABLED: "1"
-      # CI never calls a real LLM or OSM: providers are simulated by a local stub server,
-      # places come from bundled sample data. No secrets are needed.
-      DATA_SOURCE: mock
-      LLM_ENABLED: "false"
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt pytest
+      - run: cd backend && pytest -q     # no API key, no network: rule-based + sample data
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run evals
-      - run: npm run build
-      - run: npm run check:secrets
-      - run: npm audit --omit=dev --audit-level=high
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: reports
-          path: |
-            evals/report.md
-            playwright-report/
-          if-no-files-found: ignore
+        with: { node-version: 22 }
+      - run: cd frontend && npm ci && npm run build

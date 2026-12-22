@@ -1,0 +1,15 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+services:
+  - type: web
+    name: saturday-planner-agent
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false        # you paste the value in the Render dashboard (kept secret)
+      - key: DATABASE_URL
+        sync: false        # Neon Postgres connection string
+      - key: PLACES_SOURCE
+        value: osm

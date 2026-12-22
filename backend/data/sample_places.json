@@ -1,0 +1,846 @@
+{
+ "bangalore": {
+  "name": "Bangalore",
+  "lat": 12.9768,
+  "lon": 77.5901,
+  "places": [
+   {
+    "id": "cubbon-park",
+    "name": "Cubbon Park",
+    "category": "park",
+    "kind": "activity",
+    "lat": 12.9763,
+    "lon": 77.5929,
+    "interests": [
+     "walks",
+     "nature"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "05:00",
+    "close": "20:00",
+    "closed_days": [],
+    "note": "Large shaded central park with walking trails",
+    "source": "sample"
+   },
+   {
+    "id": "lalbagh",
+    "name": "Lalbagh Botanical Garden",
+    "category": "garden",
+    "kind": "activity",
+    "lat": 12.9507,
+    "lon": 77.5848,
+    "interests": [
+     "walks",
+     "nature"
+    ],
+    "price": 30,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "06:00",
+    "close": "19:00",
+    "closed_days": [],
+    "note": "Historic botanical garden with a glasshouse and lake",
+    "source": "sample"
+   },
+   {
+    "id": "ulsoor-lake",
+    "name": "Ulsoor Lake",
+    "category": "lake",
+    "kind": "activity",
+    "lat": 12.983,
+    "lon": 77.62,
+    "interests": [
+     "walks",
+     "nature"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "06:00",
+    "close": "20:30",
+    "closed_days": [],
+    "note": "Calm lake promenade near MG Road",
+    "source": "sample"
+   },
+   {
+    "id": "ime",
+    "name": "Indian Music Experience Museum",
+    "category": "museum",
+    "kind": "activity",
+    "lat": 12.9081,
+    "lon": 77.5867,
+    "interests": [
+     "music",
+     "culture"
+    ],
+    "price": 300,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "18:00",
+    "closed_days": [
+     "Mon"
+    ],
+    "note": "Interactive museum of Indian music",
+    "source": "sample"
+   },
+   {
+    "id": "ngma",
+    "name": "National Gallery of Modern Art",
+    "category": "gallery",
+    "kind": "activity",
+    "lat": 12.9887,
+    "lon": 77.588,
+    "interests": [
+     "art",
+     "culture"
+    ],
+    "price": 50,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "17:00",
+    "closed_days": [
+     "Mon"
+    ],
+    "note": "Modern Indian art in a heritage mansion",
+    "source": "sample"
+   },
+   {
+    "id": "rangoli",
+    "name": "Rangoli Metro Art Center",
+    "category": "arts_centre",
+    "kind": "activity",
+    "lat": 12.9756,
+    "lon": 77.6067,
+    "interests": [
+     "art",
+     "culture"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "20:00",
+    "closed_days": [
+     "Mon"
+    ],
+    "note": "Free art space on the MG Road boulevard",
+    "source": "sample"
+   },
+   {
+    "id": "bic",
+    "name": "Bangalore International Centre",
+    "category": "arts_centre",
+    "kind": "activity",
+    "lat": 12.9606,
+    "lon": 77.64,
+    "interests": [
+     "music",
+     "culture",
+     "art"
+    ],
+    "price": 100,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "21:00",
+    "closed_days": [],
+    "note": "Talks, concerts and a quiet terrace",
+    "source": "sample"
+   },
+   {
+    "id": "palace",
+    "name": "Bangalore Palace",
+    "category": "heritage",
+    "kind": "activity",
+    "lat": 12.9987,
+    "lon": 77.5921,
+    "interests": [
+     "history",
+     "culture"
+    ],
+    "price": 500,
+    "veg": "n/a",
+    "crowd": "high",
+    "energy": "medium",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "17:30",
+    "closed_days": [],
+    "note": "Tudor-style royal palace",
+    "source": "sample"
+   },
+   {
+    "id": "blossom",
+    "name": "Blossom Book House",
+    "category": "bookstore",
+    "kind": "activity",
+    "lat": 12.9755,
+    "lon": 77.6047,
+    "interests": [
+     "books"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:30",
+    "close": "21:00",
+    "closed_days": [],
+    "note": "Multi-floor second-hand bookstore on Church Street",
+    "source": "sample"
+   },
+   {
+    "id": "toit",
+    "name": "Toit Brewpub",
+    "category": "bar",
+    "kind": "activity",
+    "lat": 12.9791,
+    "lon": 77.6408,
+    "interests": [
+     "nightlife",
+     "music"
+    ],
+    "price": 1200,
+    "veg": "yes",
+    "crowd": "high",
+    "energy": "high",
+    "alcohol": true,
+    "open": "12:00",
+    "close": "23:30",
+    "closed_days": [],
+    "note": "Popular brewpub in Indiranagar",
+    "source": "sample"
+   },
+   {
+    "id": "mtr",
+    "name": "Mavalli Tiffin Rooms (MTR)",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 12.9552,
+    "lon": 77.5856,
+    "interests": [
+     "food"
+    ],
+    "price": 250,
+    "veg": "only",
+    "crowd": "high",
+    "energy": "low",
+    "alcohol": false,
+    "open": "12:30",
+    "close": "21:00",
+    "closed_days": [
+     "Mon"
+    ],
+    "note": "Classic South Indian vegetarian restaurant",
+    "source": "sample"
+   },
+   {
+    "id": "vidyarthi",
+    "name": "Vidyarthi Bhavan",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 12.9452,
+    "lon": 77.5713,
+    "interests": [
+     "food"
+    ],
+    "price": 200,
+    "veg": "only",
+    "crowd": "high",
+    "energy": "low",
+    "alcohol": false,
+    "open": "06:30",
+    "close": "20:00",
+    "closed_days": [
+     "Fri"
+    ],
+    "note": "Iconic dosa spot in Basavanagudi",
+    "source": "sample"
+   },
+   {
+    "id": "sattvam",
+    "name": "Sattvam",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 13.006,
+    "lon": 77.581,
+    "interests": [
+     "food"
+    ],
+    "price": 600,
+    "veg": "only",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "12:00",
+    "close": "23:00",
+    "closed_days": [],
+    "note": "Calm sattvic vegetarian restaurant",
+    "source": "sample"
+   },
+   {
+    "id": "dyu",
+    "name": "Dyu Art Cafe",
+    "category": "cafe",
+    "kind": "food",
+    "lat": 12.9353,
+    "lon": 77.623,
+    "interests": [
+     "food",
+     "coffee",
+     "art"
+    ],
+    "price": 350,
+    "veg": "yes",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "22:00",
+    "closed_days": [],
+    "note": "Quiet courtyard caf\u00e9 with art on the walls",
+    "source": "sample"
+   },
+   {
+    "id": "matteo",
+    "name": "Matteo Coffea",
+    "category": "cafe",
+    "kind": "food",
+    "lat": 12.975,
+    "lon": 77.606,
+    "interests": [
+     "food",
+     "coffee"
+    ],
+    "price": 300,
+    "veg": "yes",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "08:00",
+    "close": "23:00",
+    "closed_days": [],
+    "note": "Coffee house on Church Street",
+    "source": "sample"
+   },
+   {
+    "id": "koshys",
+    "name": "Koshy's",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 12.9752,
+    "lon": 77.6014,
+    "interests": [
+     "food"
+    ],
+    "price": 500,
+    "veg": "yes",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": true,
+    "open": "09:00",
+    "close": "23:00",
+    "closed_days": [],
+    "note": "Old-school all-day restaurant",
+    "source": "sample"
+   },
+   {
+    "id": "rameshwaram",
+    "name": "The Rameshwaram Cafe",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 12.9716,
+    "lon": 77.6411,
+    "interests": [
+     "food"
+    ],
+    "price": 200,
+    "veg": "only",
+    "crowd": "high",
+    "energy": "low",
+    "alcohol": false,
+    "open": "06:30",
+    "close": "23:59",
+    "closed_days": [],
+    "note": "Very popular vegetarian tiffin spot",
+    "source": "sample"
+   }
+  ]
+ },
+ "mumbai": {
+  "name": "Mumbai",
+  "lat": 18.9388,
+  "lon": 72.8354,
+  "places": [
+   {
+    "id": "marine-drive",
+    "name": "Marine Drive",
+    "category": "promenade",
+    "kind": "activity",
+    "lat": 18.944,
+    "lon": 72.823,
+    "interests": [
+     "walks"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "high",
+    "energy": "low",
+    "alcohol": false,
+    "open": "00:00",
+    "close": "23:59",
+    "closed_days": [],
+    "note": "Seafront promenade, best at sunset",
+    "source": "sample"
+   },
+   {
+    "id": "hanging-gardens",
+    "name": "Hanging Gardens",
+    "category": "garden",
+    "kind": "activity",
+    "lat": 18.9566,
+    "lon": 72.8048,
+    "interests": [
+     "walks",
+     "nature"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "05:00",
+    "close": "21:00",
+    "closed_days": [],
+    "note": "Terraced gardens on Malabar Hill",
+    "source": "sample"
+   },
+   {
+    "id": "csmvs",
+    "name": "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya",
+    "category": "museum",
+    "kind": "activity",
+    "lat": 18.9269,
+    "lon": 72.8326,
+    "interests": [
+     "history",
+     "culture",
+     "art"
+    ],
+    "price": 150,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:15",
+    "close": "18:00",
+    "closed_days": [],
+    "note": "Major museum in a heritage building",
+    "source": "sample"
+   },
+   {
+    "id": "jehangir",
+    "name": "Jehangir Art Gallery",
+    "category": "gallery",
+    "kind": "activity",
+    "lat": 18.9272,
+    "lon": 72.8317,
+    "interests": [
+     "art",
+     "culture"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "11:00",
+    "close": "19:00",
+    "closed_days": [],
+    "note": "Free rotating exhibitions in Kala Ghoda",
+    "source": "sample"
+   },
+   {
+    "id": "kitab-khana",
+    "name": "Kitab Khana",
+    "category": "bookstore",
+    "kind": "activity",
+    "lat": 18.933,
+    "lon": 72.8333,
+    "interests": [
+     "books"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:30",
+    "close": "20:00",
+    "closed_days": [],
+    "note": "Bookstore in a restored heritage building",
+    "source": "sample"
+   },
+   {
+    "id": "ncpa",
+    "name": "NCPA",
+    "category": "theatre",
+    "kind": "activity",
+    "lat": 18.9256,
+    "lon": 72.8203,
+    "interests": [
+     "music",
+     "culture"
+    ],
+    "price": 500,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "21:30",
+    "closed_days": [],
+    "note": "Concerts, theatre and dance at Nariman Point",
+    "source": "sample"
+   },
+   {
+    "id": "swati",
+    "name": "Swati Snacks",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 18.968,
+    "lon": 72.813,
+    "interests": [
+     "food"
+    ],
+    "price": 450,
+    "veg": "only",
+    "crowd": "high",
+    "energy": "low",
+    "alcohol": false,
+    "open": "12:00",
+    "close": "22:45",
+    "closed_days": [],
+    "note": "Gujarati vegetarian snacks",
+    "source": "sample"
+   },
+   {
+    "id": "thaker",
+    "name": "Shree Thaker Bhojanalay",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 18.948,
+    "lon": 72.829,
+    "interests": [
+     "food"
+    ],
+    "price": 600,
+    "veg": "only",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "11:30",
+    "close": "22:30",
+    "closed_days": [],
+    "note": "Unlimited Gujarati thali",
+    "source": "sample"
+   },
+   {
+    "id": "kyani",
+    "name": "Kyani & Co.",
+    "category": "cafe",
+    "kind": "food",
+    "lat": 18.9445,
+    "lon": 72.829,
+    "interests": [
+     "food",
+     "coffee"
+    ],
+    "price": 200,
+    "veg": "yes",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "07:00",
+    "close": "21:00",
+    "closed_days": [
+     "Sun"
+    ],
+    "note": "Historic Irani caf\u00e9",
+    "source": "sample"
+   },
+   {
+    "id": "kg-cafe",
+    "name": "Kala Ghoda Caf\u00e9",
+    "category": "cafe",
+    "kind": "food",
+    "lat": 18.9295,
+    "lon": 72.8318,
+    "interests": [
+     "food",
+     "coffee"
+    ],
+    "price": 450,
+    "veg": "yes",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "08:00",
+    "close": "23:00",
+    "closed_days": [],
+    "note": "Airy caf\u00e9 and bakery",
+    "source": "sample"
+   }
+  ]
+ },
+ "delhi": {
+  "name": "Delhi",
+  "lat": 28.6139,
+  "lon": 77.209,
+  "places": [
+   {
+    "id": "lodhi",
+    "name": "Lodhi Garden",
+    "category": "garden",
+    "kind": "activity",
+    "lat": 28.5931,
+    "lon": 77.2197,
+    "interests": [
+     "walks",
+     "nature",
+     "history"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "06:00",
+    "close": "20:00",
+    "closed_days": [],
+    "note": "Park with 15th-century tombs",
+    "source": "sample"
+   },
+   {
+    "id": "sunder-nursery",
+    "name": "Sunder Nursery",
+    "category": "garden",
+    "kind": "activity",
+    "lat": 28.593,
+    "lon": 77.2445,
+    "interests": [
+     "walks",
+     "nature"
+    ],
+    "price": 50,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "07:00",
+    "close": "19:00",
+    "closed_days": [],
+    "note": "Restored heritage park with lawns and ponds",
+    "source": "sample"
+   },
+   {
+    "id": "humayun",
+    "name": "Humayun's Tomb",
+    "category": "heritage",
+    "kind": "activity",
+    "lat": 28.5933,
+    "lon": 77.2507,
+    "interests": [
+     "history",
+     "culture"
+    ],
+    "price": 50,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "medium",
+    "alcohol": false,
+    "open": "06:00",
+    "close": "18:00",
+    "closed_days": [],
+    "note": "UNESCO-listed Mughal garden tomb",
+    "source": "sample"
+   },
+   {
+    "id": "national-museum",
+    "name": "National Museum",
+    "category": "museum",
+    "kind": "activity",
+    "lat": 28.6118,
+    "lon": 77.2194,
+    "interests": [
+     "history",
+     "culture",
+     "art"
+    ],
+    "price": 50,
+    "veg": "n/a",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "18:00",
+    "closed_days": [
+     "Mon"
+    ],
+    "note": "India's largest museum of art and history",
+    "source": "sample"
+   },
+   {
+    "id": "ihc",
+    "name": "India Habitat Centre",
+    "category": "arts_centre",
+    "kind": "activity",
+    "lat": 28.5891,
+    "lon": 77.2251,
+    "interests": [
+     "music",
+     "art",
+     "culture"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:00",
+    "close": "21:00",
+    "closed_days": [],
+    "note": "Exhibitions and free evening performances",
+    "source": "sample"
+   },
+   {
+    "id": "faqir-chand",
+    "name": "Faqir Chand & Sons",
+    "category": "bookstore",
+    "kind": "activity",
+    "lat": 28.6002,
+    "lon": 77.227,
+    "interests": [
+     "books"
+    ],
+    "price": 0,
+    "veg": "n/a",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "10:30",
+    "close": "19:30",
+    "closed_days": [],
+    "note": "Independent bookstore in Khan Market",
+    "source": "sample"
+   },
+   {
+    "id": "saravana",
+    "name": "Saravana Bhavan",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 28.6315,
+    "lon": 77.2167,
+    "interests": [
+     "food"
+    ],
+    "price": 300,
+    "veg": "only",
+    "crowd": "high",
+    "energy": "low",
+    "alcohol": false,
+    "open": "08:00",
+    "close": "22:30",
+    "closed_days": [],
+    "note": "South Indian vegetarian, busy at lunch",
+    "source": "sample"
+   },
+   {
+    "id": "sagar-ratna",
+    "name": "Sagar Ratna (Defence Colony)",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 28.5741,
+    "lon": 77.2306,
+    "interests": [
+     "food"
+    ],
+    "price": 300,
+    "veg": "only",
+    "crowd": "medium",
+    "energy": "low",
+    "alcohol": false,
+    "open": "08:00",
+    "close": "23:00",
+    "closed_days": [],
+    "note": "Vegetarian South Indian restaurant",
+    "source": "sample"
+   },
+   {
+    "id": "cafe-lota",
+    "name": "Cafe Lota",
+    "category": "restaurant",
+    "kind": "food",
+    "lat": 28.6136,
+    "lon": 77.242,
+    "interests": [
+     "food"
+    ],
+    "price": 700,
+    "veg": "yes",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "08:00",
+    "close": "21:30",
+    "closed_days": [],
+    "note": "Modern Indian food inside the Crafts Museum",
+    "source": "sample"
+   },
+   {
+    "id": "kunzum",
+    "name": "Kunzum Travel Cafe",
+    "category": "cafe",
+    "kind": "food",
+    "lat": 28.5537,
+    "lon": 77.194,
+    "interests": [
+     "food",
+     "coffee",
+     "books"
+    ],
+    "price": 100,
+    "veg": "yes",
+    "crowd": "low",
+    "energy": "low",
+    "alcohol": false,
+    "open": "11:00",
+    "close": "19:30",
+    "closed_days": [
+     "Mon"
+    ],
+    "note": "Pay-what-you-like caf\u00e9 with travel books",
+    "source": "sample"
+   }
+  ]
+ }
+}
