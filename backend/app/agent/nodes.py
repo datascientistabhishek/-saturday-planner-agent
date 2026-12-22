@@ -197,7 +197,10 @@ def finalize(state: PlannerState) -> dict:
     if unlocated:
         tradeoffs.append(f"Couldn't pin {', '.join(unlocated)} on the map, so travel times there are estimates.")
     result = {
-        "city": prefs["city"], "mode": "ai", "summary": draft["summary"], "weather": draft.get("weather_note"),
+        "city": prefs["city"], "mode": "ai", "weather": draft.get("weather_note"),
+        # if code dropped stops, the LLM's summary would mention places that are no longer in the plan
+        "summary": draft["summary"] if not any(n.startswith("Dropped") for n in trim_notes)
+        else f"A Saturday in {prefs['city']}: " + " → ".join(s["name"] for s in check["stops"]) + ".",
         "stops": [{
             "name": s["name"], "category": s["kind"], "start": s["start"], "end": s["end"], "price": s["price_per_person"],
             "travel": s["travel"], "why": s["why"], "source_url": s.get("source_url"),
