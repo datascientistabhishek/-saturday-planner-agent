@@ -39,6 +39,7 @@ def locate_stops(stops: list[dict], city: str) -> list[dict | None]:
 def check_plan(draft: dict, prefs: dict, centre: dict, city: str) -> dict:
     """Locates each stop, adds travel, and returns {"problems": [...], "stops": [...], "cost": {...}, "minutes_used": int}."""
     problems, stops = [], []
+    cheap = prefs["budget"] is not None and prefs["budget"] <= 500  # small budget -> price legs as bus/metro
     points = locate_stops(draft["stops"], city)
     day_start = to_minutes(prefs["start_time"])
     clock, previous = day_start, None
@@ -51,11 +52,11 @@ def check_plan(draft: dict, prefs: dict, centre: dict, city: str) -> dict:
             continue
         # Travel from the previous stop. Only checked when both places were found on the map.
         if previous and point:
-            leg = travel(previous, point)
+            leg = travel(previous, point, cheap=cheap)
             if start < clock + leg["minutes"] - 5:  # 5 min tolerance
                 problems.append(f"{s['name']} starts at {s['start']}, but getting there takes about {leg['minutes']} min ({leg['km']} km) after the previous stop.")
         elif stops:
-            leg = ESTIMATED_LEG
+            leg = {**ESTIMATED_LEG, "cost": 20, "mode": "bus/metro (estimated)"} if cheap else ESTIMATED_LEG
         else:
             leg = {"km": 0, "minutes": 0, "mode": "start here", "cost": 0}
         if start < clock:

@@ -37,10 +37,13 @@ def test_unknown_place_gets_estimated_travel_not_a_false_alarm():
 
 
 def test_finalize_safety_net_trims_plan_that_runs_over_time():
-    from app.agent.nodes import trim_to_time
-    check = {"problems": ["The plan ends 30 min after the user's free time is over."], "minutes_used": 270, "cost": {},
-             "stops": [{"name": "A", "end": "12:00", "price_per_person": 0, "travel": {"cost": 0}},
-                       {"name": "B", "end": "15:30", "price_per_person": 200, "travel": {"cost": 50}}]}
-    trimmed, notes = trim_to_time(check, {"start_time": "11:00", "minutes": 240})
-    assert [s["name"] for s in trimmed["stops"]] == ["A"] and trimmed["problems"] == []
-    assert "Dropped B" in notes[0] and trimmed["minutes_used"] == 60
+    from app.agent.nodes import fix_schedule
+    check = {"problems": ["B starts at 12:05, but getting there takes about 40 min.", "The plan ends 50 min after the user's free time is over."],
+             "minutes_used": 290, "cost": {},
+             "stops": [{"name": "A", "start": "11:00", "end": "12:00", "price_per_person": 0, "travel": {"minutes": 0, "cost": 0}},
+                       {"name": "B", "start": "12:05", "end": "13:05", "price_per_person": 200, "travel": {"minutes": 40, "cost": 50}},
+                       {"name": "C", "start": "13:10", "end": "15:50", "price_per_person": 100, "travel": {"minutes": 20, "cost": 50}}]}
+    fixed, notes = fix_schedule(check, {"start_time": "11:00", "minutes": 240, "budget": 2000})
+    assert [(s["name"], s["start"]) for s in fixed["stops"]] == [("A", "11:00"), ("B", "12:40")]  # B moved for travel, C dropped
+    assert fixed["problems"] == [] and fixed["minutes_used"] == 160
+    assert any("Shifted" in n for n in notes) and any("Dropped C" in n for n in notes)

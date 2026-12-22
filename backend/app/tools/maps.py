@@ -48,9 +48,12 @@ def distance_km(a: dict, b: dict) -> float:
     return 6371 * 2 * math.asin(math.sqrt(h))
 
 
-def travel(a: dict, b: dict) -> dict:
-    """Walk short hops; otherwise auto/cab. Roads are ~40% longer than a straight line; +10 min buffer."""
+def travel(a: dict, b: dict, cheap: bool = False) -> dict:
+    """Walk short hops; otherwise auto/cab, or bus/metro when the budget is small (slower but much cheaper).
+    Roads are ~40% longer than a straight line; a buffer is added for waiting/parking."""
     km = round(distance_km(a, b) * 1.4, 1)
     if km <= 1.2:
         return {"km": km, "minutes": round(km / 4.5 * 60) + 5, "mode": "walk", "cost": 0}
+    if cheap:
+        return {"km": km, "minutes": round(km / 15 * 60) + 15, "mode": "bus/metro", "cost": round(10 + 2 * km)}
     return {"km": km, "minutes": round(km / 18 * 60) + 10, "mode": "auto/cab", "cost": round(30 + 18 * km)}

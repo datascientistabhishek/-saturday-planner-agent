@@ -69,7 +69,8 @@ class ConstraintMetric(SimpleMetric):
         plan = record.get("result")
         if not plan:
             return 0.0, "no plan to check"
-        violations = list(record.get("check_problems") or [])
+        # Problems remaining in the FINAL plan the user sees (older records: the checker's last result)
+        violations = list(plan["problems"] if "problems" in plan else record.get("check_problems") or [])
         cost, minutes = plan["cost"]["total"], plan["minutes_used"]
         if "max_cost" in golden and cost > golden["max_cost"]:
             violations.append(f"cost ₹{cost} > ₹{golden['max_cost']}")

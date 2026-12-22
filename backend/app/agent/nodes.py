@@ -142,27 +142,44 @@ def check_plan(state: PlannerState) -> dict:
 
 
 # 8. Finalise ---------------------------------------------------------------
-def trim_to_time(check: dict, prefs: dict) -> tuple[dict, list[str]]:
-    """Safety net: if the plan still runs past the user's free time after the fix rounds,
-    drop stops from the end until it fits (keeping at least one), and say so."""
-    stops, dropped = list(check["stops"]), []
-    day_start = int(prefs["start_time"][:2]) * 60 + int(prefs["start_time"][3:5])
-    def end_of(s):
-        return int(s["end"][:2]) * 60 + int(s["end"][3:5])
-    while len(stops) > 1 and end_of(stops[-1]) - day_start > prefs["minutes"]:
+def to_min(hhmm: str) -> int:
+    return int(hhmm[:2]) * 60 + int(hhmm[3:5])
+
+
+def fix_schedule(check: dict, prefs: dict) -> tuple[dict, list[str]]:
+    """Code sets the final times (LLMs are bad at schedule arithmetic):
+    1. keep each stop's duration, but start it only after the previous stop ends + the real travel time;
+    2. if the day then runs over the user's free time, drop stops from the end (keeping at least one).
+    Every change is reported to the user as a trade-off."""
+    day_start, notes, stops, clock, moved = to_min(prefs["start_time"]), [], [], to_min(prefs["start_time"]), False
+    for i, s in enumerate(check["stops"]):
+        start, duration = to_min(s["start"]), max(15, to_min(s["end"]) - to_min(s["start"]))
+        new_start = max(start, clock + (s["travel"]["minutes"] if i else 0))
+        moved = moved or new_start != start
+        stops.append({**s, "start": f"{new_start // 60:02d}:{new_start % 60:02d}",
+                      "end": f"{(new_start + duration) // 60:02d}:{(new_start + duration) % 60:02d}"})
+        clock = new_start + duration
+    if moved:
+        notes.append("Shifted some times so there is enough travel time between stops.")
+    dropped = []
+    while len(stops) > 1 and to_min(stops[-1]["end"]) - day_start > prefs["minutes"]:
         dropped.append(stops.pop()["name"])
-    if not dropped:
-        return check, []
+    if dropped:
+        notes.append(f"Dropped {', '.join(dropped)} so the plan fits in your {prefs['minutes']} minutes.")
     cost = {"places": sum(s["price_per_person"] for s in stops), "travel": sum(s["travel"]["cost"] for s in stops)}
     cost["total"] = cost["places"] + cost["travel"]
-    problems = [p for p in check["problems"] if "free time is over" not in p and not any(d in p for d in dropped)]
-    trimmed = {**check, "stops": stops, "cost": cost, "minutes_used": end_of(stops[-1]) - day_start, "problems": problems}
-    return trimmed, [f"Dropped {', '.join(dropped)} so the plan fits in your {prefs['minutes']} minutes."]
+    # Timing problems are now solved by the code above; keep the other problems, then re-check the budget.
+    timing = ("starts at", "free time is over", "before the previous stop", "over the")
+    problems = [p for p in check["problems"] if not p.startswith(tuple(dropped) or ("\0",)) and not any(t in p for t in timing)]
+    if prefs["budget"] is not None and cost["total"] > prefs["budget"] * 1.1:
+        problems.append(f"Total ≈ ₹{cost['total']} is more than 10% over the ₹{round(prefs['budget'])} budget.")
+    fixed = {**check, "stops": stops, "cost": cost, "problems": problems, "minutes_used": to_min(stops[-1]["end"]) - day_start}
+    return fixed, notes
 
 
 def finalize(state: PlannerState) -> dict:
     draft, prefs = state["draft"], state["prefs"]
-    check, trim_notes = trim_to_time(state["check"], prefs)
+    check, trim_notes = fix_schedule(state["check"], prefs)
     tradeoffs = list(draft.get("tradeoffs", [])) + trim_notes
     if check["problems"]:
         tradeoffs += [f"Not fully verified: {p}" for p in check["problems"]]
@@ -177,7 +194,7 @@ def finalize(state: PlannerState) -> dict:
             "map": f"https://www.openstreetmap.org/?mlat={s['lat']}&mlon={s['lon']}#map=16/{s['lat']}/{s['lon']}",
         } for s in check["stops"]],
         "cost": check["cost"], "budget": prefs["budget"], "minutes_used": check["minutes_used"], "minutes_available": prefs["minutes"],
-        "tradeoffs": tradeoffs, "assumptions": state.get("assumptions", []),
+        "tradeoffs": tradeoffs, "assumptions": state.get("assumptions", []), "problems": check["problems"],
         "data_source": f"live web research ({state.get('tool_calls_made', 0)} tool calls)",
     }
     return {"result": result, **log("finalize", "Plan ready", "agent")}
