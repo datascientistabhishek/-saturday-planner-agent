@@ -39,7 +39,7 @@ Tell it where you are, your budget, free time, mood, interests and constraints. 
 
 ## 1. How the assignment is met
 
-| Requirement (from `assignment.txt`) | How it is done | Where |
+| Requirement (from the assignment brief) | How it is done | Where |
 |---|---|---|
 | Hosted UI with a public URL | React app served by FastAPI, deployed on Render | `frontend/`, `Dockerfile`, `render.yaml` |
 | Accept city, budget, time, mood, interests, constraints | Form with exactly those fields, **or** free text | `frontend/src/components/PlanForm.jsx`, `backend/app/models.py` |
@@ -221,7 +221,6 @@ Stream events, one per `data:` line:
 ## 9. Project structure
 ```
 saturday-planner-agent/
-├── assignment.txt                 the brief (source of truth)
 ├── Dockerfile                     builds React, then the Python image that serves both
 ├── render.yaml                    Render Blueprint (free web service + secret env vars)
 ├── .github/workflows/ci.yml       CI: pytest + frontend build on every push

@@ -15,3 +15,5 @@ frontend/dist/
 *.db-wal
 # DeepEval local cache / last-run files
 backend/.deepeval/
+# Assignment brief: local reference only, not published
+assignment.txt
