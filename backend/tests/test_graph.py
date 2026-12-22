@@ -73,3 +73,25 @@ def test_llm_success_and_failure(monkeypatch, example):
 def test_fact_check_rejects_invented_facts(why):
     stops = [{"id": "a"}]
     assert fact_check(Explanations(summary="Nice day.", stops=[StopExplanation(place_id="a", why=why)]), stops)
+
+
+def test_unknown_city_uses_ai_suggested_places(monkeypatch, example):
+    """OpenStreetMap down + no sample data -> AI-suggested places, still planned and validated."""
+    from app import llm
+    from app.models import PlaceSuggestions, SuggestedPlace
+    from app.tools import places
+
+    monkeypatch.setattr(places, "geocode_city", places.geocode_city)  # keep real tool object
+    monkeypatch.setattr(places.httpx, "get", lambda *a, **k: (_ for _ in ()).throw(places.httpx.ConnectError("down")))
+    fake = PlaceSuggestions(places=[
+        SuggestedPlace(name="Mall Road", category="heritage", lat=31.104, lon=77.172, price=0, veg="n/a", crowd="low", note="Pedestrian promenade"),
+        SuggestedPlace(name="Town Park", category="park", lat=31.101, lon=77.170, price=0, veg="n/a", crowd="low", note="Quiet park"),
+        SuggestedPlace(name="Veg Thali House", category="restaurant", lat=31.103, lon=77.171, price=300, veg="only", crowd="low", note="Pure veg thali"),
+        SuggestedPlace(name="Far Away Cafe", category="cafe", lat=35.0, lon=80.0, price=200, veg="yes", crowd="low", note="Wrong coordinates"),
+    ])
+    monkeypatch.setattr(llm, "suggest_places", lambda city: fake)
+    monkeypatch.setattr("app.agent.nodes.geocode_city", type("T", (), {"invoke": staticmethod(lambda a: {"name": "Shimla", "lat": 31.104, "lon": 77.171, "source": "test"})}))
+    _, _, state, _ = run({**example, "city": "Shimla"})
+    names = [s["name"] for s in state["result"]["stops"]]
+    assert names and "Far Away Cafe" not in names  # implausible coordinates are dropped
+    assert "AI-suggested" in state["data_source"]

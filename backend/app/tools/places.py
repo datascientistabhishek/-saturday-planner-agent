@@ -14,6 +14,7 @@ import httpx
 from langchain_core.tools import tool
 
 from app.config import settings
+from app.tools.planner import distance_km
 
 SAMPLE = json.loads((Path(__file__).parent.parent.parent / "data" / "sample_places.json").read_text())
 USER_AGENT = "saturday-planner-agent/1.0 (assignment demo)"
@@ -49,17 +50,18 @@ def geocode_city(city: str) -> dict:
         c = SAMPLE[key]
         return {"name": c["name"], "lat": c["lat"], "lon": c["lon"], "source": "sample data"}
     try:
-        r = httpx.get(
-            "https://nominatim.openstreetmap.org/search",
-            params={"q": city, "format": "json", "limit": 1},
-            headers={"User-Agent": USER_AGENT},
-            timeout=settings.osm_timeout_seconds,
-        )
-        r.raise_for_status()
-        hits = r.json()
-        if not hits:
-            return {"error": f"Could not find '{city}'"}
-        return {"name": city.strip().title(), "lat": float(hits[0]["lat"]), "lon": float(hits[0]["lon"]), "source": "OpenStreetMap"}
+        # Try, in order: a city/town in India (our users, ₹ prices) -> anything named that in India
+        # (some towns, e.g. Lonavla, aren't tagged as a settlement) -> a city/town anywhere.
+        attempts = [{"featureType": "settlement", "countrycodes": "in"}, {"countrycodes": "in"}, {"featureType": "settlement"}]
+        for extra in attempts:
+            params = {"q": city, "format": "json", "limit": 1, **extra}
+            r = httpx.get("https://nominatim.openstreetmap.org/search", params=params,
+                          headers={"User-Agent": USER_AGENT}, timeout=settings.osm_timeout_seconds)
+            r.raise_for_status()
+            hits = r.json()
+            if hits:
+                return {"name": city.strip().title(), "lat": float(hits[0]["lat"]), "lon": float(hits[0]["lon"]), "source": "OpenStreetMap"}
+        return {"error": f"Could not find '{city}'"}
     except Exception as e:  # network error, timeout, bad response
         return {"error": f"Geocoding failed ({type(e).__name__})"}
 
@@ -140,7 +142,38 @@ def find_places(city: str, lat: float, lon: float, kind: str) -> dict:
             reason = f"OpenStreetMap unavailable: {type(e).__name__}"
     if sample:
         return {"places": sample, "source": f"sample data ({reason})"}
+    ai_places = ai_suggested_places(city, lat, lon, kind)
+    if ai_places:
+        return {"places": ai_places, "source": f"AI-suggested, verify before going ({reason})"}
     return {"places": [], "source": f"none ({reason})"}
+
+
+def ai_suggested_places(city: str, lat: float, lon: float, kind: str) -> list[dict]:
+    """Last-resort source: places suggested by the LLM, converted to our place format.
+    Anything implausible (too far from the city, odd price) is dropped."""
+    from app.llm import suggest_places  # imported here to keep the tools independent of the LLM module
+
+    suggestions = []
+    for _attempt in range(2):  # one retry: free-tier LLM calls occasionally fail
+        try:
+            suggestions = suggest_places(city.strip().lower()).places
+            break
+        except Exception:
+            continue
+    centre, places = {"lat": lat, "lon": lon}, []
+    for i, s in enumerate(suggestions):
+        default_kind, interests, _, _, energy = CATEGORY_DEFAULTS[s.category]
+        if default_kind != kind or not (0 <= s.price <= 5000):
+            continue
+        if distance_km(centre, {"lat": s.lat, "lon": s.lon}) > 20:  # wrong or invented coordinates
+            continue
+        places.append({
+            "id": f"ai-{kind}-{i}", "name": s.name, "category": s.category, "kind": kind,
+            "lat": s.lat, "lon": s.lon, "interests": interests, "price": s.price,
+            "veg": s.veg if kind == "food" else "n/a", "crowd": s.crowd, "energy": energy, "alcohol": False,
+            "open": None, "close": None, "closed_days": [], "note": s.note[:100], "source": "AI-suggested",
+        })
+    return places
 
 
 @tool

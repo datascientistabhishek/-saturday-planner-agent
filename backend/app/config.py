@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     # Places data: "osm" = OpenStreetMap with sample-data fallback, "sample" = sample data only.
     places_source: str = "osm"
-    osm_timeout_seconds: int = 6
+    osm_timeout_seconds: int = 4
 
 
 settings = Settings()

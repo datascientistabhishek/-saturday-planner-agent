@@ -40,6 +40,23 @@ class Preferences(BaseModel):
     other_constraints: list[str] = Field(default_factory=list, description="Constraints that fit no field above")
 
 
+class SuggestedPlace(BaseModel):
+    name: str = Field(description="Real, well-known place name in this city")
+    category: Literal["park", "garden", "museum", "gallery", "arts_centre", "theatre", "bookstore", "heritage", "restaurant", "cafe"]
+    lat: float = Field(description="Approximate latitude")
+    lon: float = Field(description="Approximate longitude")
+    price: int = Field(description="Typical cost per person in INR (0 if free)")
+    veg: Literal["only", "yes", "no", "n/a"] = Field(description="Food places: only=pure veg, yes=has veg options; n/a for activities")
+    crowd: Literal["low", "medium", "high"] = Field(description="How crowded it usually is on a Saturday")
+    note: str = Field(description="Short factual description, max 12 words")
+
+
+class PlaceSuggestions(BaseModel):
+    """Used only when OpenStreetMap is unavailable and we have no sample data for the city."""
+
+    places: list[SuggestedPlace]
+
+
 class StopExplanation(BaseModel):
     place_id: str
     why: str = Field(description="1-2 sentences on why this stop fits the user. No numbers, prices or times.")

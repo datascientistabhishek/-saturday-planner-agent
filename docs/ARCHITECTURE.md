@@ -37,8 +37,8 @@ All are LangChain `@tool` functions, called by the graph's nodes:
 
 | Tool | File | What it does |
 |---|---|---|
-| `geocode_city` | `tools/places.py` | City → coordinates (OpenStreetMap Nominatim, or sample data) |
-| `search_activities` | `tools/places.py` | Parks, museums, galleries, music venues, bookstores (OpenStreetMap Overpass → sample fallback) |
+| `geocode_city` | `tools/places.py` | City → coordinates (OpenStreetMap Nominatim, India first, or sample data) |
+| `search_activities` | `tools/places.py` | Parks, museums, galleries, music venues, bookstores. Source chain: OpenStreetMap Overpass → sample data → AI-suggested places |
 | `search_food` | `tools/places.py` | Restaurants and cafés |
 | `build_itinerary` | `tools/planner.py` | Greedy planner: for each slot, picks the best place that is allowed, open, nearby and fits the time and budget |
 | `estimate_cost` | `tools/planner.py` | Entry/food prices + travel |
@@ -52,7 +52,7 @@ All are LangChain `@tool` functions, called by the graph's nodes:
 ## 7. Failure handling
 - Vague input → clarifying question (max one round), then sensible defaults shown as "Assumptions".
 - Unknown city → graceful message.
-- OpenStreetMap down → sample data (the trace shows the reason).
+- OpenStreetMap down → **place-source chain**: sample data (Bangalore, Mumbai, Delhi) → **AI-suggested places** for any other city (one Groq structured-output call per city, cached). AI places are labelled "verify before going", places more than 20 km from the centre are dropped, and the planner and validator still enforce time, budget and diet. *Real incident:* every public Overpass server was down during development, and Render couldn't reach it, so only the 3 sample cities worked. This fallback fixed that.
 - Nothing fits → **fallback ladder** in `nodes.RELAX_STEPS`: wider area → allow busier places → +15% budget. Diet and alcohol are never relaxed, and each relaxation is shown as a trade-off.
 
 ## 8. Database (`backend/app/db.py`)
@@ -70,6 +70,6 @@ All are LangChain `@tool` functions, called by the graph's nodes:
 Rules parsing, planner constraints, validator, the full graph (normal run, ask-and-resume, unknown city, fallback, LLM success/failure via a fake), fact-check, and the API (streaming, history, input validation). No network or API key needed.
 
 ## 11. Honest limitations / next steps
-- Prices and crowd levels are estimates (OpenStreetMap has none). With a budget for paid APIs, Google Places would give real prices, ratings and popular times.
+- Prices and crowd levels are estimates (OpenStreetMap has none). AI-suggested places can occasionally be wrong (e.g. a café from a nearby town), which is why they're labelled and why real data is tried first. With a budget for paid APIs, Google Places would give real prices, ratings and popular times.
 - The greedy planner is simple and explainable. A next step would be an optimisation solver (e.g. OR-Tools) to find the best combination.
 - No login or rate limiting yet. For production, add per-user rate limits and auth.

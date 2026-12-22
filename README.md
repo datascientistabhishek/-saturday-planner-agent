@@ -57,7 +57,7 @@ Note: on Render's free tier, the service sleeps after about 15 minutes idle, so 
 |---|---|
 | Vague input ("something fun") | The agent asks for city/time, waits, then continues the same run |
 | Unknown city | Clear message suggesting Bangalore, Mumbai or Delhi |
-| OpenStreetMap slow/down | Falls back to curated sample data (the trace says so) |
+| OpenStreetMap slow/down | Falls back to sample data (3 cities), or AI-suggested places for any other city, labelled "verify before going" |
 | Nothing fits | Relaxes soft preferences step by step (never diet or alcohol), then explains the trade-off |
 | No LLM key / quota used / bad LLM output | Template explanations; the plan itself is unchanged |
 
